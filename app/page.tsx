@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
-export const dynamic = "force-dynamic";
-
 export default async function Home() {
   const userCount = await prisma.user.count();
 
@@ -21,7 +19,7 @@ export default async function Home() {
           href="/register"
           className="rounded-lg bg-black px-4 py-2 text-sm text-white transition hover:bg-neutral-800"
         >
-          S&apos;inscrire
+          S'inscrire
         </Link>
       </div>
     </main>
