@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  DEMO
+  REAL
+  PROP_FIRM
+}
+
+enum Direction {
+  BUY
+  SELL
+}
+
+enum Timeframe {
+  H4
+  H1
+  M15
+  M5
+}
+
+enum Session {
+  SYDNEY
+  TOKYO
+  LONDON
+  NEW_YORK
+}
+
+enum CloseType {
+  TP
+  SL
+  BE
+  PARTIAL
+}
+
+enum Emotion {
+  CALM
+  CONFIDENT
+  STRESSED
+  IMPULSIVE
+  FOMO
+  HESITANT
+}
+
+model User {
+  id           String           @id @default(cuid())
+  name         String
+  email        String           @unique
+  passwordHash String
+  createdAt    DateTime         @default(now())
+  accounts     TradingAccount[]
+  strategies   Strategy[]
+}
+
+model TradingAccount {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  broker         String
+  type           AccountType
+  currency       String      @default("USD")
+  initialBalance Float
+  trades         Trade[]
+
+  @@index([userId])
+}
+
+model Strategy {
+  id     String  @id @default(cuid())
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  trades Trade[]
+
+  @@unique([userId, name])
+}
+
+model Trade {
+  id               String         @id @default(cuid())
+  tradingAccountId String
+  tradingAccount   TradingAccount @relation(fields: [tradingAccountId], references: [id], onDelete: Cascade)
+  strategyId       String?
+  strategy         Strategy?      @relation(fields: [strategyId], references: [id], onDelete: SetNull)
+
+  pair         String
+  direction    Direction
+  timeframe    Timeframe
+  session      Session
+  openedAt     DateTime
+  closedAt     DateTime?          // null = trade ouvert
+
+  entryPrice   Float
+  stopLoss     Float?
+  takeProfit   Float?
+  lotSize      Float
+  riskAmount   Float
+  riskPercent  Float?
+  riskReward   Float?
+
+  resultPips   Float?
+  profit       Float?             // en $, peut être négatif ; null tant que le trade est ouvert
+  closeType    CloseType?
+
+  emotion      Emotion
+  planRespected Boolean          @default(true)
+  entryReason  String?
+  postTradeNote String?
+  screenshotUrl String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tradingAccountId, openedAt])
+  @@index([strategyId])
+}
