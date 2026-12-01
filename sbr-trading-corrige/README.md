@@ -1,0 +1,63 @@
+# SBR TRADING — journal de trading Forex
+
+Journal de trading gratuit et multi-utilisateurs (saisie manuelle). Construit étape par étape avec Next.js (App Router), TypeScript, Tailwind, Prisma et Auth.js.
+
+## Démarrer
+
+```bash
+npm install                 # installe aussi le client Prisma (postinstall)
+cp .env.example .env        # puis remplir .env (voir ci-dessous)
+npx auth secret             # génère AUTH_SECRET dans .env.local
+npm run db:migrate          # crée la base SQLite (prisma/dev.db)
+npm run dev                 # http://localhost:3000
+```
+
+## Commandes utiles
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Lance le site en développement |
+| `npm run lint` | Vérifie le style du code (ESLint) |
+| `npm run typecheck` | Vérifie les types TypeScript |
+| `npm run db:migrate` | Applique les changements de `schema.prisma` à la base |
+| `npm run db:studio` | Ouvre l'interface web pour voir la base |
+
+## Où est quoi ?
+
+```
+app/                    Pages et routes (1 dossier = 1 URL)
+  (auth)/               Pages publiques : /login, /register + Server Actions (actions.ts)
+  (app)/                Zone connectée : /dashboard, /trades, /accounts (layout protégé)
+  api/auth/[...nextauth]/  Routes techniques d'Auth.js
+  page.tsx              Page d'accueil publique "/"
+components/
+  ui/                   Briques réutilisables (Button, Card, Badge, Field, EmptyState…)
+  layout/               Éléments de structure (navigation du bas)
+  auth/                 Formulaires de connexion / inscription
+  trades/               Composants liés aux trades (carte, formulaire)
+lib/
+  prisma.ts             Client Prisma unique
+  session.ts            requireUserId() : à appeler dans chaque page / action protégée
+  trade-options.ts      Listes de valeurs et libellés français (émotions, sessions…)
+  validations/          Schémas Zod (validés côté navigateur ET côté serveur)
+prisma/                 schema.prisma + migrations
+auth.ts                 Configuration Auth.js (à la racine, comme l'exige la librairie)
+```
+
+## Règles du projet
+
+- **Sécurité** : toute page ou Server Action commence par `requireUserId()` et filtre ses requêtes Prisma par `userId`.
+- **Server Components par défaut** : on ajoute `"use client"` uniquement pour l'interactivité (formulaires, navigation active, graphiques).
+- **Validation** : chaque entrée est revalidée avec Zod côté serveur.
+- **Ne jamais commiter** `.env`, `.env.local` ni `prisma/dev.db`.
+- `cacheComponents` (cache de Next 16) est volontairement désactivé dans `next.config.ts`.
+
+## Avancement
+
+1. ✅ Initialisation, Tailwind, Prisma
+2. ✅ Authentification
+3. ⏳ Comptes et stratégies (CRUD)
+4. ⏳ CRUD des trades + upload de captures
+5. ⏳ Liste des trades et filtres
+6. ⏳ Dashboard et graphiques
+7. ⏳ Page d'accueil et finitions
