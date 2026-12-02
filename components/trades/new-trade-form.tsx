@@ -1,8 +1,31 @@
 "use client";
 
+/**
+ * Formulaire de création d'un trade.
+ *
+ * Client Component ("use client") : il garde en mémoire (useState) les choix de
+ * l'utilisateur (direction, émotion…).
+ *
+ * ⚠️ PROVISOIRE : le bouton n'enregistre rien pour l'instant. À l'étape 4 on le
+ * branchera avec React Hook Form + Zod + une Server Action (et l'upload de la
+ * capture d'écran). Les champs ont déjà un `name` pour faciliter ce branchement.
+ */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, inputClass } from "@/components/ui/field";
+import {
+  CLOSE_TYPES,
+  DIRECTIONS,
+  EMOTIONS,
+  EMOTION_LABELS,
+  SESSIONS,
+  SESSION_LABELS,
+  TIMEFRAMES,
+  type CloseType,
+  type Direction,
+  type Emotion,
+} from "@/lib/trade-options";
 
 type Option = { id: string; name: string };
 
@@ -11,29 +34,33 @@ type Props = {
   strategies: Option[];
 };
 
-const DIRECTIONS = ["BUY", "SELL"] as const;
-const TIMEFRAMES = ["M5", "M15", "H1", "H4"] as const;
-const SESSIONS = ["SYDNEY", "TOKYO", "LONDON", "NEW_YORK"] as const;
-const EMOTIONS = ["CALM", "CONFIDENT", "STRESSED", "IMPULSIVE", "FOMO", "HESITANT"] as const;
-const CLOSE_TYPES = ["TP", "SL", "BE", "PARTIAL"] as const;
+/** Titre de section en petites majuscules grises. */
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">{children}</p>
+  );
+}
 
 export function NewTradeForm({ accounts, strategies }: Props) {
-  const [direction, setDirection] = useState<"BUY" | "SELL">("BUY");
-  const [emotion, setEmotion] = useState<string>("CALM");
+  const [direction, setDirection] = useState<Direction>("BUY");
+  const [closeType, setCloseType] = useState<CloseType | null>(null);
+  const [emotion, setEmotion] = useState<Emotion>("CALM");
   const [planRespected, setPlanRespected] = useState(true);
 
   return (
+    // preventDefault : on empêche le rechargement de la page tant que l'étape 4 n'est pas faite.
     <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-      {/* Compte + Stratégie */}
+      {/* ── Setup : compte et stratégie ── */}
       <Card className="space-y-4">
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">Compte</label>
+        <Field label="Compte" htmlFor="tradingAccountId">
           <select
-            className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-3 text-sm outline-none focus:border-black"
+            id="tradingAccountId"
+            name="tradingAccountId"
+            className={inputClass}
             defaultValue={accounts[0]?.id}
           >
             {accounts.length === 0 ? (
-              <option value="">Aucun compte — crée-en un d'abord</option>
+              <option value="">Aucun compte — crée-en un d&apos;abord</option>
             ) : (
               accounts.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -42,11 +69,10 @@ export function NewTradeForm({ accounts, strategies }: Props) {
               ))
             )}
           </select>
-        </div>
+        </Field>
 
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">Stratégie</label>
-          <select className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-3 text-sm outline-none focus:border-black">
+        <Field label="Stratégie" htmlFor="strategyId">
+          <select id="strategyId" name="strategyId" className={inputClass}>
             <option value="">— Aucune —</option>
             {strategies.map((s) => (
               <option key={s.id} value={s.id}>
@@ -54,167 +80,121 @@ export function NewTradeForm({ accounts, strategies }: Props) {
               </option>
             ))}
           </select>
-        </div>
+        </Field>
       </Card>
 
-      {/* Pair + Direction */}
+      {/* ── Setup : paire, direction, timeframe, session ── */}
       <Card className="space-y-4">
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">Paire</label>
+        <Field label="Paire" htmlFor="pair">
           <input
+            id="pair"
+            name="pair"
             type="text"
             placeholder="EURUSD, XAUUSD, NAS100..."
-            className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black uppercase"
+            className={`${inputClass} uppercase`}
           />
-        </div>
+        </Field>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">Direction</label>
+          <p className="mb-1.5 text-xs font-medium text-neutral-600">Direction</p>
           <div className="grid grid-cols-2 gap-2">
-            {DIRECTIONS.map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDirection(d)}
-                className={`rounded-xl py-3 text-sm font-semibold transition ${
-                  direction === d
-                    ? d === "BUY"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-red-600 text-white"
-                    : "bg-neutral-100 text-neutral-600"
-                }`}
-              >
-                {d}
-              </button>
-            ))}
+            {DIRECTIONS.map((d) => {
+              const selectedColor = d === "BUY" ? "bg-emerald-600 text-white" : "bg-red-600 text-white";
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setDirection(d)}
+                  aria-pressed={direction === d}
+                  className={`rounded-xl py-3 text-sm font-semibold transition ${
+                    direction === d ? selectedColor : "bg-neutral-100 text-neutral-600"
+                  }`}
+                >
+                  {d}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Timeframe</label>
-            <select className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-3 text-sm outline-none focus:border-black">
+          <Field label="Timeframe" htmlFor="timeframe">
+            <select id="timeframe" name="timeframe" className={inputClass}>
               {TIMEFRAMES.map((tf) => (
                 <option key={tf} value={tf}>
                   {tf}
                 </option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Session</label>
-            <select className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-3 text-sm outline-none focus:border-black">
+          </Field>
+          <Field label="Session" htmlFor="session">
+            <select id="session" name="session" className={inputClass}>
               {SESSIONS.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {SESSION_LABELS[s]}
                 </option>
               ))}
             </select>
-          </div>
+          </Field>
         </div>
       </Card>
 
-      {/* Prix */}
+      {/* ── Exécution : prix, lot, risque ── */}
       <Card className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Entry</label>
-            <input
-              type="number"
-              step="any"
-              placeholder="1.0850"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Lot size</label>
-            <input
-              type="number"
-              step="0.01"
-              placeholder="0.10"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
+          <Field label="Entrée" htmlFor="entryPrice">
+            <input id="entryPrice" name="entryPrice" type="number" step="any" placeholder="1.0850" className={inputClass} />
+          </Field>
+          <Field label="Taille de lot" htmlFor="lotSize">
+            <input id="lotSize" name="lotSize" type="number" step="0.01" placeholder="0.10" className={inputClass} />
+          </Field>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Stop Loss</label>
-            <input
-              type="number"
-              step="any"
-              placeholder="1.0800"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Take Profit</label>
-            <input
-              type="number"
-              step="any"
-              placeholder="1.0950"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
+          <Field label="Stop Loss" htmlFor="stopLoss">
+            <input id="stopLoss" name="stopLoss" type="number" step="any" placeholder="1.0800" className={inputClass} />
+          </Field>
+          <Field label="Take Profit" htmlFor="takeProfit">
+            <input id="takeProfit" name="takeProfit" type="number" step="any" placeholder="1.0950" className={inputClass} />
+          </Field>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Risk ($)</label>
-            <input
-              type="number"
-              step="0.01"
-              placeholder="50"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">R:R</label>
-            <input
-              type="number"
-              step="0.1"
-              placeholder="2.0"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
+          <Field label="Risque ($)" htmlFor="riskAmount">
+            <input id="riskAmount" name="riskAmount" type="number" step="0.01" placeholder="50" className={inputClass} />
+          </Field>
+          <Field label="Ratio R:R" htmlFor="riskReward">
+            <input id="riskReward" name="riskReward" type="number" step="0.1" placeholder="2.0" className={inputClass} />
+          </Field>
         </div>
       </Card>
 
-      {/* Résultat (si trade fermé) */}
+      {/* ── Résultat (vide tant que le trade est ouvert) ── */}
       <Card className="space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-          Résultat (optionnel)
-        </p>
+        <SectionTitle>Résultat (optionnel)</SectionTitle>
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Profit ($)</label>
-            <input
-              type="number"
-              step="0.01"
-              placeholder="+120 ou -45"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-neutral-600">Pips</label>
-            <input
-              type="number"
-              step="0.1"
-              placeholder="+35"
-              className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black"
-            />
-          </div>
+          <Field label="Profit ($)" htmlFor="profit">
+            <input id="profit" name="profit" type="number" step="0.01" placeholder="+120 ou -45" className={inputClass} />
+          </Field>
+          <Field label="Pips" htmlFor="resultPips">
+            <input id="resultPips" name="resultPips" type="number" step="0.1" placeholder="+35" className={inputClass} />
+          </Field>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">Type de clôture</label>
+          <p className="mb-1.5 text-xs font-medium text-neutral-600">Type de clôture</p>
           <div className="grid grid-cols-4 gap-2">
             {CLOSE_TYPES.map((ct) => (
               <button
                 key={ct}
                 type="button"
-                className="rounded-xl bg-neutral-100 py-2.5 text-xs font-semibold text-neutral-600 transition active:bg-neutral-200"
+                // Un second clic sur le bouton sélectionné le désélectionne.
+                onClick={() => setCloseType(closeType === ct ? null : ct)}
+                aria-pressed={closeType === ct}
+                className={`rounded-xl py-2.5 text-xs font-semibold transition ${
+                  closeType === ct ? "bg-black text-white" : "bg-neutral-100 text-neutral-600"
+                }`}
               >
                 {ct}
               </button>
@@ -223,27 +203,24 @@ export function NewTradeForm({ accounts, strategies }: Props) {
         </div>
       </Card>
 
-      {/* Psychologie */}
+      {/* ── Psychologie et notes ── */}
       <Card className="space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-          Psychologie
-        </p>
+        <SectionTitle>Psychologie</SectionTitle>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">Émotion</label>
+          <p className="mb-1.5 text-xs font-medium text-neutral-600">Émotion</p>
           <div className="flex flex-wrap gap-2">
             {EMOTIONS.map((e) => (
               <button
                 key={e}
                 type="button"
                 onClick={() => setEmotion(e)}
+                aria-pressed={emotion === e}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-                  emotion === e
-                    ? "bg-black text-white"
-                    : "bg-neutral-100 text-neutral-600"
+                  emotion === e ? "bg-black text-white" : "bg-neutral-100 text-neutral-600"
                 }`}
               >
-                {e}
+                {EMOTION_LABELS[e]}
               </button>
             ))}
           </div>
@@ -253,6 +230,9 @@ export function NewTradeForm({ accounts, strategies }: Props) {
           <span className="text-sm font-medium text-neutral-700">Plan respecté ?</span>
           <button
             type="button"
+            role="switch"
+            aria-checked={planRespected}
+            aria-label="Plan respecté"
             onClick={() => setPlanRespected(!planRespected)}
             className={`relative h-7 w-12 rounded-full transition ${
               planRespected ? "bg-emerald-500" : "bg-neutral-300"
@@ -266,27 +246,25 @@ export function NewTradeForm({ accounts, strategies }: Props) {
           </button>
         </div>
 
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">
-            Raison d'entrée
-          </label>
+        <Field label="Raison d'entrée" htmlFor="entryReason">
           <textarea
+            id="entryReason"
+            name="entryReason"
             rows={2}
             placeholder="Pourquoi as-tu pris ce trade ?"
-            className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black resize-none"
+            className={`${inputClass} resize-none`}
           />
-        </div>
+        </Field>
 
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-neutral-600">
-            Note post-trade
-          </label>
+        <Field label="Note post-trade" htmlFor="postTradeNote">
           <textarea
+            id="postTradeNote"
+            name="postTradeNote"
             rows={2}
             placeholder="Ce que tu retiens..."
-            className="w-full rounded-xl border border-neutral-300 px-3 py-3 text-sm outline-none focus:border-black resize-none"
+            className={`${inputClass} resize-none`}
           />
-        </div>
+        </Field>
       </Card>
 
       <div className="pb-6">
@@ -294,7 +272,7 @@ export function NewTradeForm({ accounts, strategies }: Props) {
           Enregistrer le trade
         </Button>
         <p className="mt-3 text-center text-xs text-neutral-400">
-          La sauvegarde sera branchée dans l'étape suivante
+          La sauvegarde sera branchée à l&apos;étape 4
         </p>
       </div>
     </form>

@@ -1,3 +1,8 @@
+/**
+ * Schémas Zod de l'authentification.
+ * Les MÊMES schémas servent côté navigateur (retour immédiat dans le formulaire)
+ * et côté serveur (la vraie protection : on ne fait jamais confiance au navigateur).
+ */
 import { z } from "zod";
 
 export const loginSchema = z.object({
@@ -9,6 +14,7 @@ export const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Nom trop court").max(60),
     email: z.string().trim().toLowerCase().email("Email invalide"),
+    // 72 = limite de bcrypt : au-delà, les caractères sont ignorés.
     password: z.string().min(8, "8 caractères minimum").max(72),
     confirmPassword: z.string(),
   })

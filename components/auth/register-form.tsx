@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Formulaire d'inscription. Même principe que le formulaire de connexion :
+ * validation Zod dans le navigateur (confort), puis `registerAction` (Server Action)
+ * revalide côté serveur et crée le compte.
+ */
+
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";

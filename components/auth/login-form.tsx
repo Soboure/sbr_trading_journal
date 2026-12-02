@@ -1,5 +1,11 @@
 "use client";
 
+/**
+ * Formulaire de connexion. Client Component : React Hook Form gère les champs,
+ * Zod valide, puis `loginAction` (Server Action) vérifie le mot de passe sur le serveur.
+ * `useTransition` fournit `pending` pour désactiver le bouton pendant l'appel.
+ */
+
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";

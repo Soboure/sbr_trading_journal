@@ -1,3 +1,8 @@
+/**
+ * Champ de formulaire pour React Hook Form (pages de connexion / inscription).
+ * `forwardRef` est nécessaire : React Hook Form a besoin d'accéder à l'<input> réel
+ * via `{...register("email")}`.
+ */
 import { forwardRef, type InputHTMLAttributes } from "react";
 
 type Props = InputHTMLAttributes<HTMLInputElement> & {

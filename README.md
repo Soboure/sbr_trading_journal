@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SBR TRADING — journal de trading Forex
 
-## Getting Started
+Journal de trading gratuit et multi-utilisateurs (saisie manuelle). Construit étape par étape avec Next.js (App Router), TypeScript, Tailwind, Prisma et Auth.js.
 
-First, run the development server:
+## Démarrer
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install                 # installe aussi le client Prisma (postinstall)
+cp .env.example .env        # puis remplir .env (voir ci-dessous)
+npx auth secret             # génère AUTH_SECRET dans .env.local
+npm run db:migrate          # crée la base SQLite (prisma/dev.db)
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commandes utiles
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Lance le site en développement |
+| `npm run lint` | Vérifie le style du code (ESLint) |
+| `npm run typecheck` | Vérifie les types TypeScript |
+| `npm run db:migrate` | Applique les changements de `schema.prisma` à la base |
+| `npm run db:studio` | Ouvre l'interface web pour voir la base |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Où est quoi ?
 
-## Learn More
+```
+app/                    Pages et routes (1 dossier = 1 URL)
+  (auth)/               Pages publiques : /login, /register + Server Actions (actions.ts)
+  (app)/                Zone connectée : /dashboard, /trades, /accounts, /settings/strategies
+                        (layout protégé ; chaque dossier a son actions.ts = Server Actions)
+  api/auth/[...nextauth]/  Routes techniques d'Auth.js
+  page.tsx              Page d'accueil publique "/"
+components/
+  ui/                   Briques réutilisables (Button, Card, Badge, Field, EmptyState…)
+  layout/               Éléments de structure (navigation du bas)
+  auth/                 Formulaires de connexion / inscription
+  trades/               Composants liés aux trades (carte, formulaire)
+  accounts/, strategies/  Listes et formulaires de gestion (Client Components)
+lib/
+  prisma.ts             Client Prisma unique
+  session.ts            requireUserId() : à appeler dans chaque page / action protégée
+  trade-options.ts      Listes de valeurs et libellés français (émotions, sessions…)
+  queries/              Lectures Prisma réutilisables (filtrées par utilisateur)
+  storage.ts            Stockage des captures (local, remplaçable par du cloud)
+  trade-metrics.ts      Champs calculés : résultat, R multiple, R:R
+  validations/          Schémas Zod (validés côté navigateur ET côté serveur)
+prisma/                 schema.prisma + migrations
+auth.ts                 Configuration Auth.js (à la racine, comme l'exige la librairie)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Règles du projet
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Sécurité** : toute page ou Server Action commence par `requireUserId()` et filtre ses requêtes Prisma par `userId`.
+- **Server Components par défaut** : on ajoute `"use client"` uniquement pour l'interactivité (formulaires, navigation active, graphiques).
+- **Validation** : chaque entrée est revalidée avec Zod côté serveur.
+- **Ne jamais commiter** `.env`, `.env.local` ni `prisma/dev.db`.
+- `cacheComponents` (cache de Next 16) est volontairement désactivé dans `next.config.ts`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Avancement
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. ✅ Initialisation, Tailwind, Prisma
+2. ✅ Authentification
+3. ✅ Comptes et stratégies (CRUD)
+4. ✅ CRUD des trades + upload de captures
+5. ⏳ Liste des trades et filtres
+6. ⏳ Dashboard et graphiques
+7. ⏳ Page d'accueil et finitions

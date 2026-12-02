@@ -1,3 +1,4 @@
+/** Petite pastille colorée (direction, type de clôture, émotion, résultat…). */
 type Tone = "neutral" | "green" | "red" | "blue" | "amber";
 
 const tones: Record<Tone, string> = {

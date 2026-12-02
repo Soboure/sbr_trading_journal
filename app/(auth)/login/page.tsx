@@ -1,3 +1,7 @@
+/**
+ * /login — page de connexion (Server Component).
+ * Un utilisateur déjà connecté est renvoyé directement vers le dashboard.
+ */
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
