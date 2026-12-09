@@ -1,0 +1,46 @@
+/** Barre de navigation de la page d'accueil (fond noir) : logo, ancres, connexion et inscription. */
+import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
+
+const LINKS = [
+  { href: "#fonctionnalites", label: "Fonctionnalités" },
+  { href: "#fonctionnement", label: "Fonctionnement" },
+  { href: "#faq", label: "FAQ" },
+];
+
+export function LandingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
+  return (
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-black text-white">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" aria-label="SBR Trading — accueil" className="font-heading text-xl font-extrabold tracking-tight">
+          SBR TRADING
+        </Link>
+
+        <nav className="hidden items-center gap-10 md:flex" aria-label="Sections">
+          {LINKS.map((l) => (
+            <a key={l.href} href={l.href} className="text-sm font-medium text-neutral-300 transition hover:text-white">
+              {l.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 sm:gap-4">
+          {isLoggedIn ? (
+            <Link href="/dashboard" className={buttonStyles({ pill: true })}>
+              Ouvrir le dashboard
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="px-2 text-sm font-medium text-neutral-300 transition hover:text-white">
+                Se connecter
+              </Link>
+              <Link href="/register" className={buttonStyles({ pill: true })}>
+                S&apos;inscrire
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

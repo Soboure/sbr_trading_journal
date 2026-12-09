@@ -43,7 +43,11 @@ lib/
   trade-options.ts      Listes de valeurs et libellés français (émotions, sessions…)
   queries/              Lectures Prisma réutilisables (filtrées par utilisateur)
   storage.ts            Stockage des captures (local, remplaçable par du cloud)
-  trade-metrics.ts      Champs calculés : résultat, R multiple, R:R
+  trade-metrics.ts      Champs calculés (résultat, R multiple, R:R) et statistiques du dashboard
+  trade-breakdowns.ts   Statistiques par catégorie : stratégie, session, paire, émotion, plan respecté
+  sessions.ts           Sessions Forex : ouverte / fermée et temps restant (heure d'été gérée)
+  dashboard-filters.ts  Filtres du dashboard (compte, période) lus dans l'URL
+  trade-filters.ts      Filtres, onglets et pagination de /trades lus dans l'URL
   validations/          Schémas Zod (validés côté navigateur ET côté serveur)
 prisma/                 schema.prisma + migrations
 auth.ts                 Configuration Auth.js (à la racine, comme l'exige la librairie)
@@ -63,6 +67,6 @@ auth.ts                 Configuration Auth.js (à la racine, comme l'exige la li
 2. ✅ Authentification
 3. ✅ Comptes et stratégies (CRUD)
 4. ✅ CRUD des trades + upload de captures
-5. ⏳ Liste des trades et filtres
-6. ⏳ Dashboard et graphiques
+5. ✅ Liste des trades : pagination, onglet Trades ouverts, filtres combinables, badges
+6. ✅ Dashboard : indicateurs, courbe d'equity, sessions, filtres, P&L par stratégie / session / paire / timeframe, discipline et psychologie
 7. ⏳ Page d'accueil et finitions

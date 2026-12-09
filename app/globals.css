@@ -1,9 +1,18 @@
 @import "tailwindcss";
 
-/* Polices : les variables --font-geist-* sont injectées par next/font dans app/layout.tsx */
+/* Polices : les variables --font-* sont injectées par next/font dans app/layout.tsx.
+   Inter pour le texte, Inter Tight (gras, serrée) pour les grands titres : classe `font-heading`. */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-inter-tight);
   --font-mono: var(--font-geist-mono);
+}
+
+/* Couleur d'accent : le vert fluo des boutons (classes bg-neon, hover:bg-neon-dark…).
+   Le reste de l'interface reste noir et blanc. */
+@theme {
+  --color-neon: #3dff85;
+  --color-neon-dark: #1fe56b;
 }
 
 /* Design noir et blanc, thème clair uniquement.
@@ -11,6 +20,12 @@
    sur les cartes blanches : on le désactive.) */
 :root {
   color-scheme: light;
+}
+
+/* Défilement fluide vers les ancres (#faq…) en tenant compte de la barre fixe du haut. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 /* Marge basse pour les iPhone avec barre de geste (utilisé par la navigation du bas). */

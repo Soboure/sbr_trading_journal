@@ -7,25 +7,31 @@
  */
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
-type Size = "sm" | "md";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "outlineLight";
+type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-black text-white hover:bg-neutral-800 active:bg-neutral-900",
+  // Vert fluo, texte noir (contraste élevé sur fond blanc comme sur fond noir)
+  primary: "bg-neon font-semibold text-black hover:bg-neon-dark active:bg-neon-dark",
   secondary: "border border-neutral-300 bg-white text-black hover:bg-neutral-50 active:bg-neutral-100",
   ghost: "bg-transparent text-neutral-700 hover:bg-neutral-100 active:bg-neutral-200",
   danger: "bg-red-600 text-white hover:bg-red-700 active:bg-red-800",
+  // Bouton contour clair, pour les fonds noirs (page d'accueil)
+  outlineLight: "border border-white/30 bg-transparent text-white hover:bg-white/10 active:bg-white/15",
 };
 
 const sizes: Record<Size, string> = {
   sm: "px-3 py-2 text-xs",
   md: "px-4 py-3 text-sm",
+  lg: "px-7 py-4 text-base",
 };
 
 type StyleOptions = {
   variant?: Variant;
   size?: Size;
   fullWidth?: boolean;
+  /** Bouton en forme de pilule (très arrondi) au lieu de coins arrondis. */
+  pill?: boolean;
   className?: string;
 };
 
@@ -34,11 +40,12 @@ export function buttonStyles({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  pill = false,
   className = "",
 }: StyleOptions = {}) {
   return [
-    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20",
+    `inline-flex items-center justify-center gap-2 ${pill ? "rounded-full" : "rounded-xl"} font-medium transition-colors`,
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-dark/70",
     "disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],
@@ -54,13 +61,13 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & Omit<StyleOptions, "class
 };
 
 export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
-  { variant, size, fullWidth, className, ...props },
+  { variant, size, fullWidth, pill, className, ...props },
   ref,
 ) {
   return (
     <button
       ref={ref}
-      className={buttonStyles({ variant, size, fullWidth, className })}
+      className={buttonStyles({ variant, size, fullWidth, pill, className })}
       {...props}
     />
   );

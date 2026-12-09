@@ -40,3 +40,17 @@ export const WalletIcon = (p: IconProps) => (
     {...p}
   />
 );
+
+export const ChartIcon = (p: IconProps) => <Icon d="M3 3v18h18M7 15l4-4 3 3 5-6" {...p} />;
+
+export const ShieldIcon = (p: IconProps) => (
+  <Icon d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4" {...p} />
+);
+
+export const ImageIcon = (p: IconProps) => <Icon d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5" {...p} />;
+
+export const LayersIcon = (p: IconProps) => <Icon d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5" {...p} />;
+
+export const ClockIcon = (p: IconProps) => <Icon d="M12 6v6l4 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" {...p} />;
+
+export const ArrowRightIcon = (p: IconProps) => <Icon d="M5 12h14m-6-6l6 6-6 6" {...p} />;

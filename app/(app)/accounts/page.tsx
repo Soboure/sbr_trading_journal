@@ -30,7 +30,7 @@ export default async function AccountsPage() {
   }));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader title="Comptes" subtitle="Tes comptes de trading" />
       <AccountList accounts={items} />
     </div>

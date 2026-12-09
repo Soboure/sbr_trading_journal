@@ -42,9 +42,17 @@ type Props = {
 };
 
 /** Une section du formulaire : une carte avec un titre. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+  className = "",
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <Card className="space-y-4">
+    <Card className={`space-y-4 ${className}`}>
       <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">{title}</p>
       {children}
     </Card>
@@ -163,9 +171,12 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
   const existingScreenshot = trade?.screenshotUrl && !removeExisting && !file ? trade.screenshotUrl : null;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-      {/* ── 1. Setup ── */}
-      <Section title="Setup">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
+      {/* Mise en page : 1 colonne sur mobile (ordre des numéros), 2 colonnes sur grand écran.
+          Les blocs "contents" disparaissent du rendu mobile et deviennent des colonnes à partir de lg. */}
+      <div className="contents lg:block lg:space-y-5">
+{/* ── 1. Setup ── */}
+      <Section title="Setup" className="order-1">
         <Field label="Compte" htmlFor="tradingAccountId" error={errors.tradingAccountId?.message}>
           <select id="tradingAccountId" className={inputClass} {...register("tradingAccountId")}>
             {accounts.map((a) => (
@@ -245,8 +256,70 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
         </Field>
       </Section>
 
+      {/* ── 5. Notes et capture d'écran ── */}
+      <Section title="Notes et capture d'écran" className="order-5">
+        <Field label="Raison d'entrée" htmlFor="entryReason" error={errors.entryReason?.message}>
+          <textarea
+            id="entryReason"
+            rows={3}
+            placeholder="Pourquoi as-tu pris ce trade ?"
+            className={`${inputClass} resize-none`}
+            {...register("entryReason")}
+          />
+        </Field>
+
+        <Field label="Note post-trade" htmlFor="postTradeNote" error={errors.postTradeNote?.message}>
+          <textarea
+            id="postTradeNote"
+            rows={3}
+            placeholder="Ce que tu retiens de ce trade..."
+            className={`${inputClass} resize-none`}
+            {...register("postTradeNote")}
+          />
+        </Field>
+
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-neutral-600">Capture d&apos;écran (PNG, JPEG ou WebP, 5 Mo max)</p>
+
+          {existingScreenshot && (
+            <div className="space-y-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={existingScreenshot} alt="Capture actuelle" className="w-full rounded-xl border border-neutral-200" />
+              <Button type="button" size="sm" variant="secondary" onClick={() => setRemoveExisting(true)}>
+                Retirer cette image
+              </Button>
+            </div>
+          )}
+
+          {removeExisting && !file && (
+            <p className="text-xs text-neutral-500">
+              L&apos;image actuelle sera supprimée à l&apos;enregistrement.{" "}
+              <button type="button" className="font-medium underline" onClick={() => setRemoveExisting(false)}>
+                Annuler
+              </button>
+            </p>
+          )}
+
+          <input
+            type="file"
+            accept={SCREENSHOT_ACCEPT}
+            onChange={handleFileChange}
+            aria-label="Capture d'écran"
+            className="block w-full text-sm text-neutral-600 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-neutral-700"
+          />
+          {fileError && <p className="text-xs text-red-600">{fileError}</p>}
+
+          {preview && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="Aperçu de la nouvelle capture" className="w-full rounded-xl border border-neutral-200" />
+          )}
+        </div>
+      </Section>
+      </div>
+
+      <div className="contents lg:block lg:space-y-5">
       {/* ── 2. Exécution ── */}
-      <Section title="Exécution">
+      <Section title="Exécution" className="order-2">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Prix d'entrée" htmlFor="entryPrice" error={errors.entryPrice?.message}>
             <input
@@ -326,7 +399,7 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
       </Section>
 
       {/* ── 3. Résultat ── */}
-      <Section title="Résultat">
+      <Section title="Résultat" className="order-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-neutral-700">Trade clôturé ?</span>
           <button
@@ -403,7 +476,7 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
       </Section>
 
       {/* ── 4. Psychologie ── */}
-      <Section title="Psychologie">
+      <Section title="Psychologie" className="order-4">
         <div>
           <p className="mb-1.5 text-xs font-medium text-neutral-600">Émotion</p>
           <div className="flex flex-wrap gap-2">
@@ -443,69 +516,10 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
           </button>
         </div>
       </Section>
-
-      {/* ── 5. Notes et capture d'écran ── */}
-      <Section title="Notes et capture d'écran">
-        <Field label="Raison d'entrée" htmlFor="entryReason" error={errors.entryReason?.message}>
-          <textarea
-            id="entryReason"
-            rows={3}
-            placeholder="Pourquoi as-tu pris ce trade ?"
-            className={`${inputClass} resize-none`}
-            {...register("entryReason")}
-          />
-        </Field>
-
-        <Field label="Note post-trade" htmlFor="postTradeNote" error={errors.postTradeNote?.message}>
-          <textarea
-            id="postTradeNote"
-            rows={3}
-            placeholder="Ce que tu retiens de ce trade..."
-            className={`${inputClass} resize-none`}
-            {...register("postTradeNote")}
-          />
-        </Field>
-
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-neutral-600">Capture d&apos;écran (PNG, JPEG ou WebP, 5 Mo max)</p>
-
-          {existingScreenshot && (
-            <div className="space-y-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={existingScreenshot} alt="Capture actuelle" className="w-full rounded-xl border border-neutral-200" />
-              <Button type="button" size="sm" variant="secondary" onClick={() => setRemoveExisting(true)}>
-                Retirer cette image
-              </Button>
-            </div>
-          )}
-
-          {removeExisting && !file && (
-            <p className="text-xs text-neutral-500">
-              L&apos;image actuelle sera supprimée à l&apos;enregistrement.{" "}
-              <button type="button" className="font-medium underline" onClick={() => setRemoveExisting(false)}>
-                Annuler
-              </button>
-            </p>
-          )}
-
-          <input
-            type="file"
-            accept={SCREENSHOT_ACCEPT}
-            onChange={handleFileChange}
-            aria-label="Capture d'écran"
-            className="block w-full text-sm text-neutral-600 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-neutral-700"
-          />
-          {fileError && <p className="text-xs text-red-600">{fileError}</p>}
-
-          {preview && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Aperçu de la nouvelle capture" className="w-full rounded-xl border border-neutral-200" />
-          )}
-        </div>
-      </Section>
+      </div>
 
       {/* ── Envoi ── */}
-      <div className="space-y-3 pb-6">
+      <div className="order-6 mx-auto w-full max-w-md space-y-3 pb-6 lg:col-span-2">
         {hasErrors && <p className="text-center text-sm text-red-600">Corrige les champs en rouge pour continuer.</p>}
         {serverError && <p className="text-center text-sm text-red-600">{serverError}</p>}
         <Button type="submit" fullWidth disabled={pending}>

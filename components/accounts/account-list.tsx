@@ -55,13 +55,15 @@ export function AccountList({ accounts }: { accounts: AccountItem[] }) {
   return (
     <div className="space-y-4">
       {mode.kind === "create" ? (
-        <Card>
+        <Card className="sm:max-w-xl">
           <AccountForm onDone={close} onCancel={close} />
         </Card>
       ) : (
-        <Button fullWidth variant="secondary" onClick={() => setMode({ kind: "create" })}>
-          + Ajouter un compte
-        </Button>
+        <div className="flex sm:justify-end">
+          <Button className="w-full sm:w-auto" onClick={() => setMode({ kind: "create" })}>
+            + Ajouter un compte
+          </Button>
+        </div>
       )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
@@ -74,7 +76,7 @@ export function AccountList({ accounts }: { accounts: AccountItem[] }) {
         />
       )}
 
-      <div className="space-y-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {accounts.map((account) =>
           mode.kind === "edit" && mode.id === account.id ? (
             <Card key={account.id}>

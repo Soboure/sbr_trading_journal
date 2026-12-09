@@ -11,9 +11,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 import { registerAction } from "@/app/(auth)/actions";
+import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 
-export function RegisterForm() {
+type Props = {
+  /** "landing" : grands champs, mots de passe côte à côte et bouton en pilule (page d'accueil). */
+  variant?: "default" | "landing";
+};
+
+export function RegisterForm({ variant = "default" }: Props) {
+  const landing = variant === "landing";
+  const size = landing ? "lg" : "md";
   const [serverError, setServerError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -32,20 +40,21 @@ export function RegisterForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <FormField id="name" label="Nom" autoComplete="name"
+    <form onSubmit={handleSubmit(onSubmit)} className={landing ? "space-y-5" : "space-y-4"}>
+      <FormField id="name" label="Nom" autoComplete="name" size={size}
         error={errors.name?.message} {...register("name")} />
-      <FormField id="email" label="Email" type="email" autoComplete="email"
+      <FormField id="email" label="Email" type="email" autoComplete="email" size={size}
         error={errors.email?.message} {...register("email")} />
-      <FormField id="password" label="Mot de passe" type="password" autoComplete="new-password"
-        error={errors.password?.message} {...register("password")} />
-      <FormField id="confirmPassword" label="Confirmer le mot de passe" type="password" autoComplete="new-password"
-        error={errors.confirmPassword?.message} {...register("confirmPassword")} />
+      <div className={landing ? "grid gap-5 sm:grid-cols-2" : "space-y-4"}>
+        <FormField id="password" label="Mot de passe" type="password" autoComplete="new-password" size={size}
+          error={errors.password?.message} {...register("password")} />
+        <FormField id="confirmPassword" label={landing ? "Confirmation" : "Confirmer le mot de passe"} type="password" autoComplete="new-password" size={size}
+          error={errors.confirmPassword?.message} {...register("confirmPassword")} />
+      </div>
       {serverError && <p className="text-sm text-red-600">{serverError}</p>}
-      <button type="submit" disabled={pending}
-        className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-60">
-        {pending ? "Création…" : "Créer mon compte"}
-      </button>
+      <Button type="submit" fullWidth size={landing ? "lg" : "md"} pill={landing} disabled={pending}>
+        {pending ? "Création…" : landing ? "Créer mon journal gratuit" : "Créer mon compte"}
+      </Button>
     </form>
   );
 }

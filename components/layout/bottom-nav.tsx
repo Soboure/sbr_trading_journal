@@ -1,66 +1,48 @@
 "use client";
 
 /**
- * Barre de navigation du bas (mobile). C'est un Client Component car elle utilise
- * `usePathname()` pour savoir quelle page est active.
+ * Barre de navigation du bas — MOBILE uniquement (masquée dès `md`, remplacée par le menu latéral).
+ * Client Component car elle utilise `usePathname()` pour savoir quelle page est active.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { DashboardIcon, PlusIcon, TradesIcon, WalletIcon } from "@/components/ui/icons";
+import { PlusIcon } from "@/components/ui/icons";
+import { NAV_ITEMS, NEW_TRADE_HREF, isActive } from "./nav-items";
 
-type NavItem = {
-  href: string;
-  label: string;
-  icon: ReactNode;
-  /** Le bouton central "+" est mis en avant et n'a pas d'état actif. */
-  primary?: boolean;
-  /** Préfixes d'URL qui ne doivent PAS activer cet onglet. */
-  excludes?: string[];
-};
-
-const items: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: <DashboardIcon /> },
-  // /trades/new appartient au bouton "+", pas à l'onglet Trades.
-  { href: "/trades", label: "Trades", icon: <TradesIcon />, excludes: ["/trades/new"] },
-  { href: "/trades/new", label: "Nouveau", icon: <PlusIcon className="h-6 w-6" />, primary: true },
-  { href: "/accounts", label: "Comptes", icon: <WalletIcon /> },
-];
-
-function isActive(pathname: string, item: NavItem) {
-  if (item.excludes?.some((p) => pathname.startsWith(p))) return false;
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
+// Sur mobile on garde 3 éléments + le bouton "+" : Dashboard, Trades, (+), Comptes.
+const MOBILE_ITEMS = NAV_ITEMS.filter((i) => i.href !== "/settings/strategies");
+const LEFT_ITEMS = MOBILE_ITEMS.slice(0, 2); // Dashboard, Trades
+const RIGHT_ITEMS = MOBILE_ITEMS.slice(2); // Comptes
 
 export function BottomNav() {
   const pathname = usePathname();
 
+  const renderItem = (item: (typeof NAV_ITEMS)[number]) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      aria-current={isActive(pathname, item) ? "page" : undefined}
+      className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition ${
+        isActive(pathname, item) ? "text-black" : "text-neutral-400"
+      }`}
+    >
+      {item.icon}
+      <span>{item.label}</span>
+    </Link>
+  );
+
   return (
-    <nav className="safe-area-pb fixed bottom-0 left-0 right-0 z-50 border-t border-neutral-200 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-lg items-center justify-around px-2 pb-2 pt-1">
-        {items.map((item) =>
-          item.primary ? (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-label={item.label}
-              className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-black text-white shadow-lg transition active:scale-95"
-            >
-              {item.icon}
-            </Link>
-          ) : (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition ${
-                isActive(pathname, item) ? "text-black" : "text-neutral-400"
-              }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </Link>
-          ),
-        )}
+    <nav className="safe-area-pb fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-white/95 backdrop-blur-md md:hidden">
+      <div className="mx-auto flex max-w-md items-center justify-around px-2 pb-1 pt-1">
+        {LEFT_ITEMS.map(renderItem)}
+        <Link
+          href={NEW_TRADE_HREF}
+          aria-label="Nouveau trade"
+          className="-mt-6 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-neon text-black shadow-lg ring-4 ring-white transition active:scale-95"
+        >
+          <PlusIcon className="h-6 w-6" />
+        </Link>
+        {RIGHT_ITEMS.map(renderItem)}
       </div>
     </nav>
   );

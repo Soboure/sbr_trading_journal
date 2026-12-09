@@ -24,7 +24,7 @@ export default async function StrategiesPage() {
   }));
 
   return (
-    <div className="space-y-5">
+    <div className="max-w-2xl space-y-6">
       <PageHeader title="Stratégies" subtitle="Les méthodes que tu utilises pour trader" />
       <StrategyManager strategies={items} />
     </div>

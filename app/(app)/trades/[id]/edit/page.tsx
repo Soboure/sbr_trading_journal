@@ -52,7 +52,7 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader title="Modifier le trade" subtitle={trade.pair} />
       <TradeForm
         accounts={accounts}

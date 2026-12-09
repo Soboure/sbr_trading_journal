@@ -6,20 +6,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUserId } from "@/lib/session";
 import { getTradeForUser } from "@/lib/queries/trades";
-import { getRMultiple, getTradeResult, type TradeResult } from "@/lib/trade-metrics";
+import { getRMultiple, getTradeResult } from "@/lib/trade-metrics";
 import { formatDateTime, formatSigned } from "@/lib/format";
-import { EMOTION_LABELS, SESSION_LABELS } from "@/lib/trade-options";
+import { SESSION_LABELS } from "@/lib/trade-options";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
 import { DeleteTradeButton } from "@/components/trades/delete-trade-button";
-
-const RESULT_BADGES: Record<TradeResult, { label: string; tone: "green" | "red" | "neutral" }> = {
-  WIN: { label: "Gagnant", tone: "green" },
-  LOSS: { label: "Perdant", tone: "red" },
-  BE: { label: "Break-even", tone: "neutral" },
-};
+import { CloseTypeBadge, DirectionBadge, EmotionBadge, ResultBadge } from "@/components/trades/trade-badges";
 
 /** Une ligne "libellé : valeur" de la carte d'informations. */
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -44,7 +39,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
   const trend = result === "WIN" ? "up" : result === "LOSS" ? "down" : "neutral";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Link href="/trades" className="text-xs font-medium text-neutral-500">
         ← Retour aux trades
       </Link>
@@ -53,14 +48,10 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{trade.pair}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
-          <Badge tone={trade.direction === "BUY" ? "green" : "red"}>{trade.direction}</Badge>
-          {result ? (
-            <Badge tone={RESULT_BADGES[result].tone}>{RESULT_BADGES[result].label}</Badge>
-          ) : (
-            <Badge tone="blue">Ouvert</Badge>
-          )}
-          {trade.closeType && <Badge>{trade.closeType}</Badge>}
-          <Badge>{EMOTION_LABELS[trade.emotion]}</Badge>
+          <DirectionBadge direction={trade.direction} />
+          {result && <ResultBadge profit={trade.profit} />}
+          <CloseTypeBadge closeType={trade.closeType} />
+          <EmotionBadge emotion={trade.emotion} />
           <Badge tone={trade.planRespected ? "green" : "amber"}>
             {trade.planRespected ? "Plan respecté" : "Plan non respecté"}
           </Badge>
@@ -68,7 +59,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* Chiffres clés */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <StatCard
           label="Gain / Perte"
           value={trade.profit !== null ? `${formatSigned(trade.profit)} ${currency}` : "—"}
@@ -79,6 +70,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
         <StatCard label="R:R prévu" value={trade.riskReward !== null ? String(trade.riskReward) : "—"} />
       </div>
 
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       {/* Informations */}
       <Card>
         <CardHeader title="Informations" />
@@ -100,6 +92,7 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
         </dl>
       </Card>
 
+      <div className="space-y-6">
       {/* Notes */}
       {trade.entryReason && (
         <Card>
@@ -125,6 +118,8 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
           </a>
         </Card>
       )}
+      </div>
+      </div>
 
       {/* Actions */}
       <div className="flex items-center gap-3 pb-6">

@@ -30,7 +30,7 @@ export default async function NewTradePage() {
   ]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader title="Nouveau trade" subtitle="Enregistre ton opération en détail" />
 
       {accounts.length === 0 ? (

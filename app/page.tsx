@@ -1,30 +1,32 @@
 /**
- * Page d'accueil publique ("/").
- * Provisoire : la vraie landing page (hero, fonctionnalités, FAQ) viendra à l'étape 7.
- * Page statique : elle ne lit ni la base de données ni la session.
+ * Page d'accueil publique ("/") : présente le produit et propose l'inscription.
+ * Chaque section est un composant dans components/landing/ — on assemble ici.
+ * Seule donnée dynamique : savoir si le visiteur est déjà connecté (pour adapter les boutons).
  */
-import Link from "next/link";
-import { buttonStyles } from "@/components/ui/button";
+import { auth } from "@/auth";
+import { Faq } from "@/components/landing/faq";
+import { Features } from "@/components/landing/features";
+import { LandingFooter } from "@/components/landing/footer";
+import { Hero } from "@/components/landing/hero";
+import { LandingNavbar } from "@/components/landing/navbar";
+import { SignupSection } from "@/components/landing/signup-section";
+import { Steps } from "@/components/landing/steps";
 
-export default function Home() {
+export default async function Home() {
+  const isLoggedIn = Boolean((await auth())?.user);
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-white px-6 text-center">
-      <p className="text-xs font-medium uppercase tracking-widest text-neutral-400">
-        Journal de trading Forex
-      </p>
-      <h1 className="text-4xl font-bold tracking-tight">SBR TRADING</h1>
-      <p className="max-w-sm text-neutral-500">
-        Note tes trades, analyse ta discipline et progresse. Gratuit, saisie manuelle, sans
-        connexion à ton broker.
-      </p>
-      <div className="flex gap-3">
-        <Link href="/login" className={buttonStyles({ variant: "secondary" })}>
-          Connexion
-        </Link>
-        <Link href="/register" className={buttonStyles()}>
-          S&apos;inscrire
-        </Link>
-      </div>
-    </main>
+    <>
+      <LandingNavbar isLoggedIn={isLoggedIn} />
+      <main className="bg-black">
+        <Hero isLoggedIn={isLoggedIn} />
+        <Features />
+        <Steps />
+        <Faq />
+        {/* Inutile de proposer l'inscription à quelqu'un qui est déjà connecté */}
+        {!isLoggedIn && <SignupSection />}
+      </main>
+      <LandingFooter />
+    </>
   );
 }

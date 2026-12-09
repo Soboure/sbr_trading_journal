@@ -14,3 +14,8 @@ export function formatDateTime(value: Date | string): string {
 export function formatSigned(value: number, digits = 2): string {
   return `${value > 0 ? "+" : ""}${value.toFixed(digits)}`;
 }
+
+/** Pips : au plus 1 décimale, sans zéros inutiles. 35 → "+35", -22.456 → "-22.5" */
+export function formatPips(value: number): string {
+  return `${value > 0 ? "+" : ""}${Number(value.toFixed(1))}`;
+}

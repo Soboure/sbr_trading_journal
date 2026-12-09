@@ -11,6 +11,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 import { loginAction } from "@/app/(auth)/actions";
+import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 
 export function LoginForm() {
@@ -38,10 +39,9 @@ export function LoginForm() {
       <FormField id="password" label="Mot de passe" type="password" autoComplete="current-password"
         error={errors.password?.message} {...register("password")} />
       {serverError && <p className="text-sm text-red-600">{serverError}</p>}
-      <button type="submit" disabled={pending}
-        className="w-full rounded-lg bg-black px-4 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-60">
+      <Button type="submit" fullWidth disabled={pending}>
         {pending ? "Connexion…" : "Se connecter"}
-      </button>
+      </Button>
     </form>
   );
 }
