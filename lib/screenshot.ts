@@ -8,7 +8,7 @@
  *    fichier). Le type annoncé par le navigateur peut être falsifié, pas le contenu.
  */
 
-export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024; // 5 Mo
+export const MAX_SCREENSHOT_BYTES = 4 * 1024 * 1024; // 4 Mo (Vercel limite les requêtes à 4,5 Mo)
 
 export const ALLOWED_SCREENSHOT_TYPES = {
   "image/png": "png",
@@ -24,7 +24,7 @@ export const SCREENSHOT_ACCEPT = Object.keys(ALLOWED_SCREENSHOT_TYPES).join(",")
 /** Renvoie un message d'erreur, ou `null` si le fichier est acceptable. */
 export function checkScreenshotFile(file: { size: number; type: string }): string | null {
   if (file.size === 0) return "Le fichier est vide.";
-  if (file.size > MAX_SCREENSHOT_BYTES) return "L'image dépasse 5 Mo.";
+  if (file.size > MAX_SCREENSHOT_BYTES) return "L'image dépasse 4 Mo.";
   if (!(file.type in ALLOWED_SCREENSHOT_TYPES)) return "Format accepté : PNG, JPEG ou WebP.";
   return null;
 }

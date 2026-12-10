@@ -139,7 +139,7 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
           <span className="inline-flex items-center rounded-full bg-neon px-5 py-2 text-sm font-semibold text-black">
             Choisir une image
           </span>
-          <span className="text-xs text-neutral-400">PNG, JPEG ou WebP · 5 Mo maximum</span>
+          <span className="text-xs text-neutral-400">PNG, JPEG ou WebP · 4 Mo maximum</span>
         </label>
       )}
 

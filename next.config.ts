@@ -11,8 +11,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     // Une Server Action est limitée à 1 Mo par défaut. Les captures d'écran peuvent
-    // faire jusqu'à 5 Mo (voir lib/screenshot.ts) : on laisse un peu de marge.
-    serverActions: { bodySizeLimit: "6mb" },
+    // faire jusqu'à 4 Mo (voir lib/screenshot.ts) : on laisse un peu de marge.
+    // ⚠️ Vercel refuse de toute façon les requêtes de plus de 4,5 Mo.
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
 
   // Branche Tailwind sur les fichiers .css avec Turbopack (généré par create-next-app).

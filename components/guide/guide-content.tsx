@@ -112,7 +112,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
             },
             {
               term: "Notes et capture",
-              text: "Pourquoi vous êtes entré, ce que vous retenez, et une capture d'écran du setup (PNG, JPEG ou WebP, 5 Mo maximum : cliquez dans la zone ou glissez-y l'image).",
+              text: "Pourquoi vous êtes entré, ce que vous retenez, et une capture d'écran du setup (PNG, JPEG ou WebP, 4 Mo maximum : cliquez dans la zone ou glissez-y l'image).",
             },
           ]}
         />
