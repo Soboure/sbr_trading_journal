@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/(app)/actions";
 import { buttonStyles } from "@/components/ui/button";
-import { PlusIcon } from "@/components/ui/icons";
+import { HeartIcon, PlusIcon } from "@/components/ui/icons";
 import { Brand } from "./brand";
 import { BottomNav } from "./bottom-nav";
 import { NEW_TRADE_HREF } from "./nav-items";
@@ -18,6 +18,8 @@ import { SidebarNav } from "./sidebar-nav";
 
 type Props = {
   user: { name: string; email?: string | null };
+  /** Lien de don SaaSPay (null = non configuré : le lien n'est pas affiché). */
+  donationUrl: string | null;
   children: React.ReactNode;
 };
 
@@ -41,7 +43,7 @@ function SignOutForm({ className }: { className?: string }) {
   );
 }
 
-export function AppShell({ user, children }: Props) {
+export function AppShell({ user, donationUrl, children }: Props) {
   return (
     <div className="min-h-screen bg-neutral-50 md:pl-64">
       {/* ── Menu latéral (≥ md) ── */}
@@ -57,11 +59,41 @@ export function AppShell({ user, children }: Props) {
             <PlusIcon className="h-4 w-4" />
             Nouveau trade
           </Link>
-          <SidebarNav />
+          <div className="space-y-1">
+            <SidebarNav />
+            {/* Don libre : même alignement que les liens du menu */}
+            {donationUrl ? (
+              <a
+                href={donationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+              >
+                <HeartIcon className="h-5 w-5 text-neon-dark" />
+                Faire un don
+              </a>
+            ) : (
+              <span className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-400">
+                <HeartIcon className="h-5 w-5" />
+                Don (bientôt)
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Aide, en bas du menu */}
+        <div className="mt-auto space-y-1 px-3 pb-3">
+          <Link
+            href="/comment-ca-marche"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+          >
+            <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-current text-xs">?</span>
+            Comment ça marche
+          </Link>
         </div>
 
         {/* Utilisateur connecté, en bas du menu */}
-        <div className="mt-auto border-t border-neutral-200 p-4">
+        <div className="border-t border-neutral-200 p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-semibold text-white">
               {getInitials(user.name)}

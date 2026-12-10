@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // URL "poolée" (utilisée par l'application)
+  directUrl = env("DIRECT_URL")   // URL directe (utilisée par les migrations Prisma)
 }
 
 enum AccountType {

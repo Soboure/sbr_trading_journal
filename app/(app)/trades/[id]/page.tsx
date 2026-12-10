@@ -6,15 +6,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUserId } from "@/lib/session";
 import { getTradeForUser } from "@/lib/queries/trades";
-import { getRMultiple, getTradeResult } from "@/lib/trade-metrics";
+import { getRMultiple, getTradeResult, type TradeResult } from "@/lib/trade-metrics";
 import { formatDateTime, formatSigned } from "@/lib/format";
-import { SESSION_LABELS } from "@/lib/trade-options";
+import { EMOTION_LABELS, SESSION_LABELS } from "@/lib/trade-options";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { StatCard } from "@/components/ui/stat-card";
 import { DeleteTradeButton } from "@/components/trades/delete-trade-button";
-import { CloseTypeBadge, DirectionBadge, EmotionBadge, ResultBadge } from "@/components/trades/trade-badges";
+
+const RESULT_BADGES: Record<TradeResult, { label: string; tone: "green" | "red" | "neutral" }> = {
+  WIN: { label: "Gagnant", tone: "green" },
+  LOSS: { label: "Perdant", tone: "red" },
+  BE: { label: "Break-even", tone: "neutral" },
+};
 
 /** Une ligne "libellé : valeur" de la carte d'informations. */
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -48,10 +53,14 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
       <div>
         <h1 className="text-2xl font-bold tracking-tight">{trade.pair}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
-          <DirectionBadge direction={trade.direction} />
-          {result && <ResultBadge profit={trade.profit} />}
-          <CloseTypeBadge closeType={trade.closeType} />
-          <EmotionBadge emotion={trade.emotion} />
+          <Badge tone={trade.direction === "BUY" ? "green" : "red"}>{trade.direction}</Badge>
+          {result ? (
+            <Badge tone={RESULT_BADGES[result].tone}>{RESULT_BADGES[result].label}</Badge>
+          ) : (
+            <Badge tone="blue">Ouvert</Badge>
+          )}
+          {trade.closeType && <Badge>{trade.closeType}</Badge>}
+          <Badge>{EMOTION_LABELS[trade.emotion]}</Badge>
           <Badge tone={trade.planRespected ? "green" : "amber"}>
             {trade.planRespected ? "Plan respecté" : "Plan non respecté"}
           </Badge>

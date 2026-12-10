@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
 
+// Les ancres commencent par "/" : elles marchent aussi depuis la page "Comment ça marche".
 const LINKS = [
-  { href: "#fonctionnalites", label: "Fonctionnalités" },
-  { href: "#fonctionnement", label: "Fonctionnement" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#fonctionnalites", label: "Fonctionnalités" },
+  { href: "/comment-ca-marche", label: "Comment ça marche" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function LandingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
@@ -16,11 +17,11 @@ export function LandingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
           SBR TRADING
         </Link>
 
-        <nav className="hidden items-center gap-10 md:flex" aria-label="Sections">
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Sections">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm font-medium text-neutral-300 transition hover:text-white">
+            <Link key={l.href} href={l.href} className="text-sm font-medium text-neutral-300 transition hover:text-white">
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 

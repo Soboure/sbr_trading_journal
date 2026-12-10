@@ -12,6 +12,14 @@ npm run db:migrate          # crée la base SQLite (prisma/dev.db)
 npm run dev                 # http://localhost:3000
 ```
 
+## Variables d'environnement
+
+| Variable | Rôle |
+| --- | --- |
+| `DATABASE_URL` | Adresse de la base (SQLite en local) |
+| `AUTH_SECRET` | Clé qui signe les sessions (`npx auth secret`) |
+| `DONATION_URL` | *(facultatif)* lien de paiement SaaSPay pour les dons, en `https://`. Vide = bouton « Don bientôt disponible » |
+
 ## Commandes utiles
 
 | Commande | Rôle |
@@ -37,6 +45,8 @@ components/
   auth/                 Formulaires de connexion / inscription
   trades/               Composants liés aux trades (carte, formulaire)
   accounts/, strategies/  Listes et formulaires de gestion (Client Components)
+  guide/                Contenu de la page publique « Comment ça marche »
+  landing/              Sections de la page d'accueil
 lib/
   prisma.ts             Client Prisma unique
   session.ts            requireUserId() : à appeler dans chaque page / action protégée
@@ -48,6 +58,8 @@ lib/
   sessions.ts           Sessions Forex : ouverte / fermée et temps restant (heure d'été gérée)
   dashboard-filters.ts  Filtres du dashboard (compte, période) lus dans l'URL
   trade-filters.ts      Filtres, onglets et pagination de /trades lus dans l'URL
+  pips.ts               Taille des pips et calcul automatique du résultat en pips
+  donation.ts           Lecture sécurisée du lien de don (DONATION_URL)
   validations/          Schémas Zod (validés côté navigateur ET côté serveur)
 prisma/                 schema.prisma + migrations
 auth.ts                 Configuration Auth.js (à la racine, comme l'exige la librairie)

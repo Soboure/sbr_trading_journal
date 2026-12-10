@@ -83,9 +83,13 @@ const withResults = (groups: GroupStat[]) => groups.filter((g) => g.closedTrades
 
 const NO_STRATEGY = "__none__";
 
+/** Un trade sans stratégie ET un trade rattaché à la stratégie par défaut "AUCUNE" sont la même chose : on les regroupe. */
+const strategyKey = (t: AnalyticsTrade) =>
+  t.strategyName && t.strategyName.trim().toUpperCase() !== "AUCUNE" ? t.strategyName : NO_STRATEGY;
+
 export function pnlByStrategy(trades: AnalyticsTrade[]): GroupStat[] {
   return withResults(
-    groupTrades(trades, (t) => t.strategyName ?? NO_STRATEGY, (k) => (k === NO_STRATEGY ? "Sans stratégie" : k)),
+    groupTrades(trades, strategyKey, (k) => (k === NO_STRATEGY ? "Sans stratégie" : k)),
   ).sort((a, b) => b.pnl - a.pnl);
 }
 

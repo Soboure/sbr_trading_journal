@@ -1,10 +1,19 @@
 /** Pied de page (fond noir) avec l'avertissement sur les risques du trading. */
+import Link from "next/link";
+
 export function LandingFooter() {
   return (
     <footer className="border-t border-white/10 bg-black py-10">
-      <p className="mx-auto max-w-7xl px-4 text-center text-sm text-neutral-500 sm:px-6 lg:px-8">
-        © {new Date().getFullYear()} SBR TRADING. Le trading comporte des risques de perte en capital.
-      </p>
+      <div className="mx-auto max-w-7xl space-y-4 px-4 text-center sm:px-6 lg:px-8">
+        <nav className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-neutral-400" aria-label="Pied de page">
+          <Link href="/comment-ca-marche" className="transition hover:text-white">Comment ça marche</Link>
+          <Link href="/#faq" className="transition hover:text-white">FAQ</Link>
+          <Link href="/login" className="transition hover:text-white">Se connecter</Link>
+        </nav>
+        <p className="text-sm text-neutral-500">
+          © {new Date().getFullYear()} SBR TRADING. Le trading comporte des risques de perte en capital.
+        </p>
+      </div>
     </footer>
   );
 }

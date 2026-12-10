@@ -5,8 +5,9 @@
  * `compact` retire les colonnes secondaires (utile dans une zone étroite comme le dashboard).
  */
 import Link from "next/link";
-import { formatPips, formatSigned } from "@/lib/format";
-import { CloseTypeBadge, DirectionBadge, EmotionBadge, PlanBadge, ResultBadge } from "./trade-badges";
+import { Badge } from "@/components/ui/badge";
+import { formatSigned } from "@/lib/format";
+import { EMOTION_LABELS } from "@/lib/trade-options";
 import { TradeCard, type TradePreview } from "./trade-card";
 
 function profitColor(profit: number | null) {
@@ -46,7 +47,7 @@ export function TradeList({ trades, compact = false }: { trades: TradePreview[];
       </div>
 
       {/* Tablette / ordinateur : tableau */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-sm md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-neutral-200 bg-neutral-50/70">
             <tr>
@@ -54,7 +55,6 @@ export function TradeList({ trades, compact = false }: { trades: TradePreview[];
               <th className={th}>Paire</th>
               <th className={th}>Sens</th>
               {!compact && <th className={th}>Clôture</th>}
-              {!compact && <th className={th}>Résultat</th>}
               {!compact && <th className={th}>Émotion</th>}
               {!compact && <th className={th}>Plan</th>}
               <th className={`${th} text-right`}>Pips</th>
@@ -73,30 +73,23 @@ export function TradeList({ trades, compact = false }: { trades: TradePreview[];
                   <span className="font-semibold text-neutral-900">{t.pair}</span>
                 </Cell>
                 <Cell id={t.id}>
-                  <DirectionBadge direction={t.direction} />
+                  <Badge tone={t.direction === "BUY" ? "green" : "red"}>{t.direction}</Badge>
                 </Cell>
                 {!compact && (
+                  <Cell id={t.id}>{t.closeType ? <Badge>{t.closeType}</Badge> : <Badge tone="blue">Ouvert</Badge>}</Cell>
+                )}
+                {!compact && (
                   <Cell id={t.id}>
-                    <CloseTypeBadge closeType={t.closeType} />
+                    <span className="text-neutral-600">{EMOTION_LABELS[t.emotion]}</span>
                   </Cell>
                 )}
                 {!compact && (
                   <Cell id={t.id}>
-                    <ResultBadge profit={t.profit} />
-                  </Cell>
-                )}
-                {!compact && (
-                  <Cell id={t.id}>
-                    <EmotionBadge emotion={t.emotion} />
-                  </Cell>
-                )}
-                {!compact && (
-                  <Cell id={t.id}>
-                    <PlanBadge respected={t.planRespected} />
+                    <Badge tone={t.planRespected ? "green" : "amber"}>{t.planRespected ? "Respecté" : "Non respecté"}</Badge>
                   </Cell>
                 )}
                 <Cell id={t.id} align="right">
-                  <span className="text-neutral-600">{t.resultPips !== null ? formatPips(t.resultPips) : "—"}</span>
+                  <span className="text-neutral-600">{t.resultPips !== null ? formatSigned(t.resultPips, 1) : "—"}</span>
                 </Cell>
                 <Cell id={t.id} align="right">
                   <span className={`font-semibold ${profitColor(t.profit)}`}>

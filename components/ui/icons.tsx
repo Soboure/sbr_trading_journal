@@ -54,3 +54,11 @@ export const LayersIcon = (p: IconProps) => <Icon d="M12 3l9 5-9 5-9-5 9-5zM3 13
 export const ClockIcon = (p: IconProps) => <Icon d="M12 6v6l4 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" {...p} />;
 
 export const ArrowRightIcon = (p: IconProps) => <Icon d="M5 12h14m-6-6l6 6-6 6" {...p} />;
+
+export const CameraIcon = (p: IconProps) => (
+  <Icon d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8zM12 17a4 4 0 100-8 4 4 0 000 8z" {...p} />
+);
+
+export const HeartIcon = (p: IconProps) => (
+  <Icon d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" {...p} />
+);

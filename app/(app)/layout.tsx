@@ -10,12 +10,15 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AppShell } from "@/components/layout/app-shell";
+import { getDonationUrl } from "@/lib/donation";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
   return (
-    <AppShell user={{ name: session.user.name ?? "Trader", email: session.user.email }}>{children}</AppShell>
+    <AppShell user={{ name: session.user.name ?? "Trader", email: session.user.email }} donationUrl={getDonationUrl()}>
+      {children}
+    </AppShell>
   );
 }

@@ -2,9 +2,10 @@
  * Stockage des captures d'écran — SERVEUR uniquement.
  *
  * Le reste de l'application n'utilise QUE l'objet `screenshotStorage` (interface
- * `ScreenshotStorage`). Pour passer au cloud (S3, Cloudflare R2, Vercel Blob…) il
- * suffira d'écrire un autre objet avec les mêmes deux méthodes et de changer la
- * dernière ligne de ce fichier : aucune page ni action n'aura à changer.
+ * `ScreenshotStorage`). Deux implémentations, choisies automatiquement :
+ *  - Supabase Storage si SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont définies (production) ;
+ *  - dossier local public/uploads sinon (développement).
+ * Aucune page ni action n'a à savoir laquelle est utilisée.
  */
 import { randomBytes } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
@@ -45,4 +46,49 @@ function createLocalStorage(): ScreenshotStorage {
   };
 }
 
-export const screenshotStorage: ScreenshotStorage = createLocalStorage();
+/**
+ * Implémentation cloud : Supabase Storage, via son API HTTP (pas de dépendance à installer).
+ * Le bucket doit être PUBLIC (les captures s'affichent avec une simple URL).
+ * La clé "service role" donne tous les droits : elle ne doit exister QUE côté serveur
+ * (jamais de préfixe NEXT_PUBLIC_, jamais dans le navigateur).
+ */
+function createSupabaseStorage(baseUrl: string, serviceKey: string, bucket: string): ScreenshotStorage {
+  const root = baseUrl.replace(/\/+$/, "");
+  const headers = { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey };
+  const publicPrefix = `${root}/storage/v1/object/public/${bucket}/`;
+  const mime: Record<ScreenshotExt, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
+
+  return {
+    async save({ userId, buffer, ext }) {
+      const objectPath = `${userId}/${randomBytes(16).toString("hex")}.${ext}`;
+      const res = await fetch(`${root}/storage/v1/object/${bucket}/${objectPath}`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": mime[ext], "Cache-Control": "max-age=31536000" },
+        body: new Uint8Array(buffer),
+      });
+      if (!res.ok) throw new Error(`Supabase Storage: envoi refusé (${res.status})`);
+      return publicPrefix + objectPath;
+    },
+
+    async remove(url) {
+      // Sécurité : on ne supprime que ce qui vient de NOTRE bucket (et jamais de "..").
+      if (!url.startsWith(publicPrefix)) return;
+      const objectPath = decodeURIComponent(url.slice(publicPrefix.length));
+      if (objectPath.includes("..")) return;
+      const res = await fetch(`${root}/storage/v1/object/${bucket}/${objectPath}`, {
+        method: "DELETE",
+        headers,
+      });
+      if (!res.ok && res.status !== 404) throw new Error(`Supabase Storage: suppression refusée (${res.status})`);
+    },
+  };
+}
+
+function createStorage(): ScreenshotStorage {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (url && key) return createSupabaseStorage(url, key, process.env.SUPABASE_BUCKET || "screenshots");
+  return createLocalStorage();
+}
+
+export const screenshotStorage: ScreenshotStorage = createStorage();

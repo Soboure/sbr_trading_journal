@@ -64,9 +64,9 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
             <Link href={isLoggedIn ? "/dashboard" : "/register"} className={buttonStyles({ size: "lg", pill: true })}>
               {isLoggedIn ? "Ouvrir mon dashboard" : "Créer mon journal gratuit"}
             </Link>
-            <a href="#fonctionnement" className={buttonStyles({ variant: "outlineLight", size: "lg", pill: true })}>
+            <Link href="/comment-ca-marche" className={buttonStyles({ variant: "outlineLight", size: "lg", pill: true })}>
               Voir comment ça marche
-            </a>
+            </Link>
           </div>
         </div>
 

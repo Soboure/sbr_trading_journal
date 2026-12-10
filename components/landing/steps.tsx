@@ -1,4 +1,7 @@
-/** Section "Fonctionnement" (fond gris clair) : trois étapes avec de grands chiffres. */
+/** Section "Fonctionnement" (fond gris clair) : trois étapes avec de grands chiffres, puis un lien vers le guide complet. */
+import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
+
 const STEPS = [
   {
     title: "Créez votre compte",
@@ -33,6 +36,10 @@ export function Steps() {
             </li>
           ))}
         </ol>
+
+        <Link href="/comment-ca-marche" className={buttonStyles({ size: "lg", pill: true, className: "mt-14" })}>
+          Lire le guide complet
+        </Link>
       </div>
     </section>
   );

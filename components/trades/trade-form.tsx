@@ -8,18 +8,20 @@
  *  - React Hook Form gère les champs ; `register()` relie un <input> au formulaire.
  *  - Les boutons (direction, émotion…) ne sont pas de vrais <input> : on lit leur valeur
  *    avec `useWatch()` et on l'écrit avec `setValue()`.
+ *  - Le résultat en pips est calculé tout seul (lib/pips.ts) dès que l'entrée et le TP (ou le SL) sont connus.
  *  - Zod (lib/validations/trade.ts) valide dans le navigateur, puis le serveur revalide.
  *  - À l'envoi, on construit un FormData (JSON des champs + fichier) pour la Server Action.
  */
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, inputClass } from "@/components/ui/field";
 import { localInputToIso, toLocalInput } from "@/lib/date-utils";
+import { formatPips } from "@/lib/format";
 import { optionalNumber } from "@/lib/forms";
-import { checkScreenshotFile, SCREENSHOT_ACCEPT } from "@/lib/screenshot";
+import { describePipDistances, suggestResultPips } from "@/lib/pips";
 import {
   CLOSE_TYPES,
   DIRECTIONS,
@@ -30,6 +32,7 @@ import {
   TIMEFRAMES,
 } from "@/lib/trade-options";
 import { tradeSchema, type TradeInput } from "@/lib/validations/trade";
+import { ScreenshotField } from "./screenshot-field";
 import { createTradeAction, updateTradeAction } from "@/app/(app)/trades/actions";
 
 type Option = { id: string; name: string };
@@ -66,10 +69,16 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
   // Un trade est "clôturé" s'il a une date de clôture. L'interrupteur affiche/masque la section résultat.
   const [isClosed, setIsClosed] = useState(trade?.values.closedAt !== undefined);
 
-  // Capture d'écran
+  // Capture d'écran (la zone d'ajout est dans ./screenshot-field.tsx)
   const [file, setFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string>();
   const [removeExisting, setRemoveExisting] = useState(false);
+
+  // Résultat en pips : "auto" = calculé par l'application, sinon saisi à la main par l'utilisateur.
+  // En modification d'un trade qui a déjà des pips enregistrés, on ne les écrase pas.
+  const [pipsAuto, setPipsAuto] = useState(trade?.values.resultPips === undefined);
+
+  // La stratégie "AUCUNE" (créée à l'inscription) est choisie par défaut : plus besoin d'une option vide.
+  const noStrategy = strategies.find((s) => s.name.trim().toUpperCase() === "AUCUNE");
 
   const {
     register,
@@ -82,12 +91,13 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
     defaultValues: trade
       ? {
           ...trade.values,
+          strategyId: trade.values.strategyId || noStrategy?.id || "",
           openedAt: toLocalInput(trade.values.openedAt),
           closedAt: trade.values.closedAt ? toLocalInput(trade.values.closedAt) : undefined,
         }
       : {
           tradingAccountId: accounts[0]?.id ?? "",
-          strategyId: "",
+          strategyId: noStrategy?.id ?? "",
           pair: "",
           direction: "BUY",
           timeframe: "H1",
@@ -104,13 +114,19 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
     name: ["direction", "closeType", "emotion", "planRespected"],
   });
 
-  // Aperçu de l'image choisie (l'URL temporaire est libérée quand on la remplace).
-  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  // Les champs dont dépend le calcul des pips.
+  const [pair, entryPrice, stopLoss, takeProfit] = useWatch({
+    control,
+    name: ["pair", "entryPrice", "stopLoss", "takeProfit"],
+  });
+  const pipInputs = { pair: pair ?? "", direction, entryPrice, stopLoss, takeProfit, closeType };
+  const suggestedPips = suggestResultPips(pipInputs);
+  const pipDistances = describePipDistances(pipInputs);
+
+  // Dès qu'une suggestion existe (et tant que l'utilisateur n'a pas saisi les pips lui-même), on la recopie dans le champ.
   useEffect(() => {
-    return () => {
-      if (preview) URL.revokeObjectURL(preview);
-    };
-  }, [preview]);
+    if (isClosed && pipsAuto) setValue("resultPips", suggestedPips ?? undefined);
+  }, [isClosed, pipsAuto, suggestedPips, setValue]);
 
   function toggleClosed(next: boolean) {
     setIsClosed(next);
@@ -123,24 +139,6 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
       setValue("resultPips", undefined);
       setValue("closeType", undefined);
     }
-  }
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const picked = e.target.files?.[0] ?? null;
-    if (!picked) {
-      setFile(null);
-      setFileError(undefined);
-      return;
-    }
-    const problem = checkScreenshotFile(picked);
-    if (problem) {
-      setFile(null);
-      setFileError(problem);
-      e.target.value = ""; // on vide le champ pour pouvoir re-choisir
-      return;
-    }
-    setFileError(undefined);
-    setFile(picked);
   }
 
   const onSubmit = (values: TradeInput) => {
@@ -168,7 +166,6 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
   };
 
   const hasErrors = Object.keys(errors).length > 0;
-  const existingScreenshot = trade?.screenshotUrl && !removeExisting && !file ? trade.screenshotUrl : null;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
@@ -189,7 +186,8 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
 
         <Field label="Stratégie" htmlFor="strategyId">
           <select id="strategyId" className={inputClass} {...register("strategyId")}>
-            <option value="">— Aucune —</option>
+            {/* Sans stratégie "AUCUNE" (supprimée ou renommée), on garde une option vide */}
+            {!noStrategy && <option value="">Aucune</option>}
             {strategies.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -258,6 +256,14 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
 
       {/* ── 5. Notes et capture d'écran ── */}
       <Section title="Notes et capture d'écran" className="order-5">
+        <ScreenshotField
+          file={file}
+          onFileChange={setFile}
+          existingUrl={trade?.screenshotUrl ?? null}
+          removeExisting={removeExisting}
+          onRemoveExistingChange={setRemoveExisting}
+        />
+
         <Field label="Raison d'entrée" htmlFor="entryReason" error={errors.entryReason?.message}>
           <textarea
             id="entryReason"
@@ -278,42 +284,6 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
           />
         </Field>
 
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-neutral-600">Capture d&apos;écran (PNG, JPEG ou WebP, 5 Mo max)</p>
-
-          {existingScreenshot && (
-            <div className="space-y-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={existingScreenshot} alt="Capture actuelle" className="w-full rounded-xl border border-neutral-200" />
-              <Button type="button" size="sm" variant="secondary" onClick={() => setRemoveExisting(true)}>
-                Retirer cette image
-              </Button>
-            </div>
-          )}
-
-          {removeExisting && !file && (
-            <p className="text-xs text-neutral-500">
-              L&apos;image actuelle sera supprimée à l&apos;enregistrement.{" "}
-              <button type="button" className="font-medium underline" onClick={() => setRemoveExisting(false)}>
-                Annuler
-              </button>
-            </p>
-          )}
-
-          <input
-            type="file"
-            accept={SCREENSHOT_ACCEPT}
-            onChange={handleFileChange}
-            aria-label="Capture d'écran"
-            className="block w-full text-sm text-neutral-600 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-neutral-700"
-          />
-          {fileError && <p className="text-xs text-red-600">{fileError}</p>}
-
-          {preview && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="Aperçu de la nouvelle capture" className="w-full rounded-xl border border-neutral-200" />
-          )}
-        </div>
       </Section>
       </div>
 
@@ -396,6 +366,20 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
             {...register("riskReward", { setValueAs: optionalNumber })}
           />
         </Field>
+
+        {/* Distances calculées en direct dès que l'entrée et le TP (ou le SL) sont saisis */}
+        {pipDistances && (
+          <p className="rounded-xl bg-neutral-100 px-3 py-2 text-xs text-neutral-700" aria-live="polite">
+            {pipDistances.tpPips !== null && (
+              <span className="font-medium text-emerald-700">TP : {formatPips(pipDistances.tpPips)} pips</span>
+            )}
+            {pipDistances.tpPips !== null && pipDistances.slPips !== null && " · "}
+            {pipDistances.slPips !== null && (
+              <span className="font-medium text-red-700">SL : {formatPips(pipDistances.slPips)} pips</span>
+            )}
+            <span className="text-neutral-500"> (1 pip = {pipDistances.pipSize.toLocaleString("fr-FR", { maximumFractionDigits: 4 })})</span>
+          </p>
+        )}
       </Section>
 
       {/* ── 3. Résultat ── */}
@@ -443,10 +427,31 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
                   step="any"
                   inputMode="decimal"
                   className={inputClass}
-                  {...register("resultPips", { setValueAs: optionalNumber })}
+                  // Si l'utilisateur tape lui-même une valeur, on arrête de la recalculer.
+                  {...register("resultPips", { setValueAs: optionalNumber, onChange: () => setPipsAuto(false) })}
                 />
               </Field>
             </div>
+
+            {/* État du calcul automatique des pips */}
+            <p className="-mt-1 text-xs text-neutral-500" aria-live="polite">
+              {pipsAuto ? (
+                suggestedPips !== null ? (
+                  "Pips calculés automatiquement à partir de l'entrée et du TP (ou du SL). Vous pouvez les modifier."
+                ) : closeType === "PARTIAL" ? (
+                  "Clôture partielle : saisissez les pips obtenus."
+                ) : (
+                  "Renseignez le prix d'entrée et le Take Profit (ou le Stop Loss) : les pips se calculent tout seuls."
+                )
+              ) : (
+                <>
+                  Pips saisis manuellement.{" "}
+                  <button type="button" className="font-semibold text-neutral-900 underline" onClick={() => setPipsAuto(true)}>
+                    Recalculer automatiquement
+                  </button>
+                </>
+              )}
+            </p>
 
             <div>
               <p className="mb-1.5 text-xs font-medium text-neutral-600">Type de clôture</p>
