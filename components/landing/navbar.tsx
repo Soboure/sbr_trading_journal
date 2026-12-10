@@ -1,6 +1,7 @@
 /** Barre de navigation de la page d'accueil (fond noir) : logo, ancres, connexion et inscription. */
 import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button";
+import { Brand } from "@/components/layout/brand";
 
 // Les ancres commencent par "/" : elles marchent aussi depuis la page "Comment ça marche".
 const LINKS = [
@@ -13,8 +14,8 @@ export function LandingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-black text-white">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="SBR Trading — accueil" className="font-heading text-xl font-extrabold tracking-tight">
-          SBR TRADING
+        <Link href="/" aria-label="SBR Trading — accueil">
+          <Brand tone="dark" />
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Sections">
