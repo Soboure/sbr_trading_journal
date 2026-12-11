@@ -30,6 +30,9 @@
    (vert/rouge des gains et pertes) ne sont pas touchées. */
 .dark {
   color-scheme: dark;
+  /* Couleur de texte par défaut : sans elle, le texte sans classe (et celui qu'on tape dans
+     les champs, qui l'héritent) resterait noir sur fond sombre. */
+  color: var(--color-neutral-950);
   --color-white: #111113;
   --color-black: #fafafa;
   --color-neutral-50: #050505;
