@@ -52,6 +52,15 @@ function createLocalStorage(): ScreenshotStorage {
  * La clé "service role" donne tous les droits : elle ne doit exister QUE côté serveur
  * (jamais de préfixe NEXT_PUBLIC_, jamais dans le navigateur).
  */
+/** Message d'erreur renvoyé par Supabase (ex. "Bucket not found", "Invalid Compact JWS"), pour les journaux. */
+async function errorDetail(res: Response): Promise<string> {
+  try {
+    return (await res.text()).slice(0, 300);
+  } catch {
+    return "";
+  }
+}
+
 function createSupabaseStorage(baseUrl: string, serviceKey: string, bucket: string): ScreenshotStorage {
   const root = baseUrl.replace(/\/+$/, "");
   const headers = { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey };
@@ -66,7 +75,7 @@ function createSupabaseStorage(baseUrl: string, serviceKey: string, bucket: stri
         headers: { ...headers, "Content-Type": mime[ext], "Cache-Control": "max-age=31536000" },
         body: new Uint8Array(buffer),
       });
-      if (!res.ok) throw new Error(`Supabase Storage: envoi refusé (${res.status})`);
+      if (!res.ok) throw new Error(`Supabase Storage: envoi refusé (${res.status}) ${await errorDetail(res)}`);
       return publicPrefix + objectPath;
     },
 
@@ -79,7 +88,9 @@ function createSupabaseStorage(baseUrl: string, serviceKey: string, bucket: stri
         method: "DELETE",
         headers,
       });
-      if (!res.ok && res.status !== 404) throw new Error(`Supabase Storage: suppression refusée (${res.status})`);
+      if (!res.ok && res.status !== 404) {
+        throw new Error(`Supabase Storage: suppression refusée (${res.status}) ${await errorDetail(res)}`);
+      }
     },
   };
 }
