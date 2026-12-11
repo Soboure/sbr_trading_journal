@@ -26,8 +26,8 @@ export default async function DonationPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <Card className="p-6 sm:p-10">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-neon/20">
-          <HeartIcon className="h-7 w-7 text-neon-dark" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-100">
+          <HeartIcon className="h-7 w-7 text-neutral-900" />
         </div>
 
         <h1 className="mt-6 text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
@@ -44,7 +44,7 @@ export default async function DonationPage() {
           <ul className="space-y-2">
             {USES.map((use) => (
               <li key={use} className="flex gap-3">
-                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-neon-dark" />
+                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-900" />
                 <span>{use}</span>
               </li>
             ))}

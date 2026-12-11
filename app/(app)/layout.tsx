@@ -9,15 +9,22 @@
  */
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/app-shell";
+import { ThemeRoot } from "@/components/layout/theme-root";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+
   return (
-    <AppShell user={{ name: session.user.name ?? "Trader", email: session.user.email }}>
-      {children}
-    </AppShell>
+    <ThemeRoot>
+      <AppShell user={{ name: session.user.name ?? "Trader", email: session.user.email }} theme={theme}>
+        {children}
+      </AppShell>
+    </ThemeRoot>
   );
 }

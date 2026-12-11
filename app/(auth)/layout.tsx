@@ -5,9 +5,11 @@
  */
 import Link from "next/link";
 import { Brand } from "@/components/layout/brand";
+import { ThemeRoot } from "@/components/layout/theme-root";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
+    <ThemeRoot>
     <main className="flex min-h-screen flex-col items-center justify-center bg-neutral-50 px-4 py-10">
       <Link href="/" aria-label="Retour à l'accueil" className="mb-8">
         <Brand stacked />
@@ -17,5 +19,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         ← Retour à l&apos;accueil
       </Link>
     </main>
+    </ThemeRoot>
   );
 }

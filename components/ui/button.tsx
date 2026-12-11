@@ -7,12 +7,14 @@
  */
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "outlineLight";
+type Variant = "primary" | "light" | "secondary" | "ghost" | "danger" | "outlineLight";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  // Vert fluo, texte noir (contraste élevé sur fond blanc comme sur fond noir)
-  primary: "bg-neon font-semibold text-black hover:bg-neon-dark active:bg-neon-dark",
+  // Noir sur fond clair (devient blanc sur noir dans le thème sombre)
+  primary: "bg-black font-semibold text-white hover:bg-neutral-800 active:bg-neutral-700",
+  // Blanc, pour les fonds noirs fixes (page d'accueil, guide)
+  light: "bg-white font-semibold text-black hover:bg-neutral-200 active:bg-neutral-300",
   secondary: "border border-neutral-300 bg-white text-black hover:bg-neutral-50 active:bg-neutral-100",
   ghost: "bg-transparent text-neutral-700 hover:bg-neutral-100 active:bg-neutral-200",
   danger: "bg-red-600 text-white hover:bg-red-700 active:bg-red-800",
@@ -45,7 +47,7 @@ export function buttonStyles({
 }: StyleOptions = {}) {
   return [
     `inline-flex items-center justify-center gap-2 ${pill ? "rounded-full" : "rounded-xl"} font-medium transition-colors`,
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-dark/70",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
     "disabled:pointer-events-none disabled:opacity-50",
     variants[variant],
     sizes[size],

@@ -125,8 +125,8 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
             setDragging(false);
             accept(e.dataTransfer.files?.[0]);
           }}
-          className={`flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition focus-within:ring-2 focus-within:ring-neon-dark/70 ${
-            dragging ? "border-black bg-neon/15" : "border-neutral-300 bg-neutral-50 hover:border-black hover:bg-white"
+          className={`flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition focus-within:ring-2 focus-within:ring-neutral-400 ${
+            dragging ? "border-black bg-neutral-100" : "border-neutral-300 bg-neutral-50 hover:border-black hover:bg-white"
           }`}
         >
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black text-white">
@@ -136,7 +136,7 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
             <span className="block text-base font-semibold text-neutral-900">Ajouter une capture d&apos;écran</span>
             <span className="mt-1 block text-sm text-neutral-500">Cliquez pour choisir une image, ou glissez-la ici</span>
           </span>
-          <span className="inline-flex items-center rounded-full bg-neon px-5 py-2 text-sm font-semibold text-black">
+          <span className="inline-flex items-center rounded-full bg-black px-5 py-2 text-sm font-semibold text-white">
             Choisir une image
           </span>
           <span className="text-xs text-neutral-400">PNG, JPEG ou WebP · 4 Mo maximum</span>

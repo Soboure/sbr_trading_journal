@@ -26,7 +26,7 @@ export type StrategyItem = {
 const isDefaultStrategy = (name: string) => name.trim().toUpperCase() === "AUCUNE";
 
 const inputClass =
-  "w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-black focus:ring-2 focus:ring-neon-dark/50";
+  "w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-black focus:ring-2 focus:ring-neutral-400/50";
 
 export function StrategyManager({ strategies }: { strategies: StrategyItem[] }) {
   const [newName, setNewName] = useState("");

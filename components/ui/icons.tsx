@@ -62,3 +62,11 @@ export const CameraIcon = (p: IconProps) => (
 export const HeartIcon = (p: IconProps) => (
   <Icon d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" {...p} />
 );
+
+export const SunIcon = (p: IconProps) => (
+  <Icon d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.41 1.41m9.9 9.9l1.41 1.41m0-12.72l-1.41 1.41m-9.9 9.9l-1.41 1.41M16 12a4 4 0 11-8 0 4 4 0 018 0z" {...p} />
+);
+
+export const MoonIcon = (p: IconProps) => (
+  <Icon d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" {...p} />
+);

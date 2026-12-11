@@ -38,7 +38,7 @@ export function BottomNav() {
         <Link
           href={NEW_TRADE_HREF}
           aria-label="Nouveau trade"
-          className="-mt-6 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-neon text-black shadow-lg ring-4 ring-white transition active:scale-95"
+          className="-mt-6 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-black text-white shadow-lg ring-4 ring-white transition active:scale-95"
         >
           <PlusIcon className="h-6 w-6" />
         </Link>

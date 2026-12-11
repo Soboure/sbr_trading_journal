@@ -28,7 +28,7 @@ export function LandingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
 
         <div className="flex items-center gap-2 sm:gap-4">
           {isLoggedIn ? (
-            <Link href="/dashboard" className={buttonStyles({ pill: true })}>
+            <Link href="/dashboard" className={buttonStyles({ variant: "light", pill: true })}>
               Ouvrir le dashboard
             </Link>
           ) : (
@@ -36,7 +36,7 @@ export function LandingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
               <Link href="/login" className="px-2 text-sm font-medium text-neutral-300 transition hover:text-white">
                 Se connecter
               </Link>
-              <Link href="/register" className={buttonStyles({ pill: true })}>
+              <Link href="/register" className={buttonStyles({ variant: "light", pill: true })}>
                 S&apos;inscrire
               </Link>
             </>

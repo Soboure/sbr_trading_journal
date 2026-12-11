@@ -19,7 +19,7 @@ function Candle({ tone, className }: { tone: Tone; className: string }) {
         y1="2"
         x2="10"
         y2="98"
-        stroke={onDark ? "var(--color-neon)" : "#0a0a0a"}
+        stroke={onDark ? "var(--color-neon)" : "var(--logo-ink, #0a0a0a)"}
         strokeWidth={3.5}
         strokeLinecap="round"
       />
@@ -30,7 +30,7 @@ function Candle({ tone, className }: { tone: Tone; className: string }) {
         height="48"
         rx="3"
         fill="var(--color-neon)"
-        stroke={onDark ? undefined : "#0a0a0a"}
+        stroke={onDark ? undefined : "var(--logo-ink, #0a0a0a)"}
         strokeWidth={onDark ? undefined : 3.5}
       />
     </svg>

@@ -39,7 +39,7 @@ export function PnlBarChart({ data, title }: { data: GroupStat[]; title: string 
     <div style={{ height }} className="w-full" role="img" aria-label={`${title} : P&L par catégorie, en dollars`}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 0, bottom: 0 }} barCategoryGap={10}>
-          <CartesianGrid horizontal={false} stroke="#e5e5e5" strokeDasharray="3 3" />
+          <CartesianGrid horizontal={false} stroke="var(--chart-grid)" strokeDasharray="3 3" />
           <XAxis
             type="number"
             tickLine={false}
@@ -53,11 +53,11 @@ export function PnlBarChart({ data, title }: { data: GroupStat[]; title: string 
             width={112}
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 12, fill: "#404040" }}
+            tick={{ fontSize: 12, fill: "var(--chart-text)" }}
             tickFormatter={shorten}
           />
           <ReferenceLine x={0} stroke="#a3a3a3" />
-          <Tooltip content={<BarTooltip />} cursor={{ fill: "#f5f5f5" }} />
+          <Tooltip content={<BarTooltip />} cursor={{ fill: "var(--chart-cursor)" }} />
           <Bar dataKey="pnl" radius={4} isAnimationActive={false}>
             {data.map((group) => (
               <Cell key={group.key} fill={group.pnl >= 0 ? GREEN : RED} />

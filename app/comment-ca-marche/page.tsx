@@ -80,7 +80,7 @@ export default async function GuidePage() {
               <p className="mt-3 text-neutral-400">C&apos;est gratuit, et ça prend moins de deux minutes.</p>
               <Link
                 href={isLoggedIn ? "/trades/new" : "/register"}
-                className={buttonStyles({ size: "lg", pill: true, className: "mt-6" })}
+                className={buttonStyles({ variant: "light", size: "lg", pill: true, className: "mt-6" })}
               >
                 {isLoggedIn ? "Ajouter un trade" : "Créer mon journal gratuit"}
               </Link>

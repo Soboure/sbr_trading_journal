@@ -15,9 +15,12 @@ import { Brand } from "./brand";
 import { BottomNav } from "./bottom-nav";
 import { NEW_TRADE_HREF } from "./nav-items";
 import { SidebarNav } from "./sidebar-nav";
+import { ThemeToggle } from "./theme-toggle";
+import type { Theme } from "@/lib/theme";
 
 type Props = {
   user: { name: string; email?: string | null };
+  theme: Theme;
   children: React.ReactNode;
 };
 
@@ -44,7 +47,7 @@ function SignOutForm({ className }: { className?: string }) {
   );
 }
 
-export function AppShell({ user, children }: Props) {
+export function AppShell({ user, theme, children }: Props) {
   return (
     <div className="min-h-screen bg-neutral-50 md:pl-64">
       {/* ── Menu latéral (≥ md) ── */}
@@ -67,7 +70,7 @@ export function AppShell({ user, children }: Props) {
               href={DONATION_PAGE_HREF}
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
             >
-              <HeartIcon className="h-5 w-5 text-neon-dark" />
+              <HeartIcon className="h-5 w-5" />
               Faire un don
             </Link>
           </div>
@@ -75,6 +78,7 @@ export function AppShell({ user, children }: Props) {
 
         {/* Aide, en bas du menu */}
         <div className="mt-auto space-y-1 px-3 pb-3">
+          <ThemeToggle initialTheme={theme} variant="sidebar" />
           <Link
             href="/comment-ca-marche"
             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
@@ -106,10 +110,11 @@ export function AppShell({ user, children }: Props) {
             <Brand />
           </Link>
           <div className="flex items-center gap-2">
+            <ThemeToggle initialTheme={theme} variant="icon" />
             <Link
               href={DONATION_PAGE_HREF}
               aria-label="Faire un don"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 text-neon-dark transition active:bg-neutral-100"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 transition active:bg-neutral-100"
             >
               <HeartIcon className="h-4 w-4" />
             </Link>

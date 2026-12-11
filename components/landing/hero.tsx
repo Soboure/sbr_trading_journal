@@ -61,7 +61,7 @@ export function Hero({ isLoggedIn }: { isLoggedIn: boolean }) {
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href={isLoggedIn ? "/dashboard" : "/register"} className={buttonStyles({ size: "lg", pill: true })}>
+            <Link href={isLoggedIn ? "/dashboard" : "/register"} className={buttonStyles({ variant: "light", size: "lg", pill: true })}>
               {isLoggedIn ? "Ouvrir mon dashboard" : "Créer mon journal gratuit"}
             </Link>
             <Link href="/comment-ca-marche" className={buttonStyles({ variant: "outlineLight", size: "lg", pill: true })}>
