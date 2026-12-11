@@ -18,7 +18,7 @@ npm run dev                 # http://localhost:3000
 | --- | --- |
 | `DATABASE_URL` | Adresse de la base (SQLite en local) |
 | `AUTH_SECRET` | Clé qui signe les sessions (`npx auth secret`) |
-| `DONATION_URL` | *(facultatif)* lien de paiement SaaSPay pour les dons, en `https://`. Vide = bouton « Don bientôt disponible » |
+| `DONATION_URL` | *(facultatif)* lien de paiement SasPay pour les dons, en `https://`. Utilisé par le bouton de la page `/don`. Vide = « Les dons seront bientôt disponibles » |
 
 ## Commandes utiles
 

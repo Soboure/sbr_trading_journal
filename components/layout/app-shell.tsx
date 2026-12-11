@@ -18,10 +18,11 @@ import { SidebarNav } from "./sidebar-nav";
 
 type Props = {
   user: { name: string; email?: string | null };
-  /** Lien de don SaaSPay (null = non configuré : le lien n'est pas affiché). */
-  donationUrl: string | null;
   children: React.ReactNode;
 };
+
+/** Page de don (elle affiche le bouton de paiement SasPay). */
+const DONATION_PAGE_HREF = "/don";
 
 /** "Soboure YESSOUFOU" → "SY" */
 function getInitials(name: string) {
@@ -43,7 +44,7 @@ function SignOutForm({ className }: { className?: string }) {
   );
 }
 
-export function AppShell({ user, donationUrl, children }: Props) {
+export function AppShell({ user, children }: Props) {
   return (
     <div className="min-h-screen bg-neutral-50 md:pl-64">
       {/* ── Menu latéral (≥ md) ── */}
@@ -61,23 +62,14 @@ export function AppShell({ user, donationUrl, children }: Props) {
           </Link>
           <div className="space-y-1">
             <SidebarNav />
-            {/* Don libre : même alignement que les liens du menu */}
-            {donationUrl ? (
-              <a
-                href={donationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-              >
-                <HeartIcon className="h-5 w-5 text-neon-dark" />
-                Faire un don
-              </a>
-            ) : (
-              <span className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-400">
-                <HeartIcon className="h-5 w-5" />
-                Don (bientôt)
-              </span>
-            )}
+            {/* Don libre : mène à la page /don, qui présente le projet avant le paiement SasPay */}
+            <Link
+              href={DONATION_PAGE_HREF}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            >
+              <HeartIcon className="h-5 w-5 text-neon-dark" />
+              Faire un don
+            </Link>
           </div>
         </div>
 
@@ -113,7 +105,16 @@ export function AppShell({ user, donationUrl, children }: Props) {
           <Link href="/dashboard" aria-label="Retour au dashboard">
             <Brand />
           </Link>
-          <SignOutForm className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 transition active:bg-neutral-100" />
+          <div className="flex items-center gap-2">
+            <Link
+              href={DONATION_PAGE_HREF}
+              aria-label="Faire un don"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 text-neon-dark transition active:bg-neutral-100"
+            >
+              <HeartIcon className="h-4 w-4" />
+            </Link>
+            <SignOutForm className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 transition active:bg-neutral-100" />
+          </div>
         </div>
       </header>
 
