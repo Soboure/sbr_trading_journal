@@ -48,18 +48,25 @@ export default async function DashboardPage({
   const userId = await requireUserId();
   const params = await searchParams; // dans Next 16, `searchParams` est une Promise
 
-  const [accounts, strategies, recentTrades] = await Promise.all([
+  // Filtres lus dans l'URL.
+  const period = parsePeriod(params.period);
+  const requestedAccount = typeof params.account === "string" ? params.account : undefined;
+  const since = periodStart(period);
+
+  // Les 4 requêtes sont indépendantes : on les lance TOUTES ensemble (un seul aller-retour vers
+  // la base au lieu de deux). Un compte qui n'est pas à l'utilisateur ne renvoie aucun trade,
+  // car la requête filtre toujours par `userId`.
+  const [accounts, strategies, recentTrades, requestedTrades] = await Promise.all([
     prisma.tradingAccount.findMany({ where: { userId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     prisma.strategy.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     listRecentTradesForUser(userId, 5),
+    listStatTradesForUser(userId, { accountId: requestedAccount, since }),
   ]);
 
-  // Filtres lus dans l'URL. Un compte qui n'est pas à l'utilisateur est simplement ignoré.
-  const period = parsePeriod(params.period);
-  const requestedAccount = typeof params.account === "string" ? params.account : undefined;
+  // Compte inconnu dans l'URL : on l'ignore et on affiche tous les comptes (rare : cas à part).
   const accountId = accounts.some((a) => a.id === requestedAccount) ? requestedAccount : undefined;
-
-  const trades = await listStatTradesForUser(userId, { accountId, since: periodStart(period) });
+  const trades =
+    requestedAccount && !accountId ? await listStatTradesForUser(userId, { since }) : requestedTrades;
   const stats = computeStats(trades);
   const curve = buildEquityCurve(trades);
 

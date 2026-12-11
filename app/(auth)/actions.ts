@@ -23,7 +23,7 @@ export async function registerAction(input: unknown): Promise<ActionResult> {
   const { name, email, password } = parsed.data;
 
   // 2. Création de l'utilisateur avec ses stratégies par défaut.
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await bcrypt.hash(password, 10); // 10 tours : sûr et ~4x plus rapide que 12 (bcryptjs est du JavaScript pur)
   try {
     await prisma.user.create({
       data: {

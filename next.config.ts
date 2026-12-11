@@ -10,6 +10,8 @@ import type { NextConfig } from "next";
  */
 const nextConfig: NextConfig = {
   experimental: {
+    // Ne charge que les parties de Recharts réellement utilisées (page dashboard plus légère).
+    optimizePackageImports: ["recharts"],
     // Une Server Action est limitée à 1 Mo par défaut. Les captures d'écran peuvent
     // faire jusqu'à 4 Mo (voir lib/screenshot.ts) : on laisse un peu de marge.
     // ⚠️ Vercel refuse de toute façon les requêtes de plus de 4,5 Mo.
