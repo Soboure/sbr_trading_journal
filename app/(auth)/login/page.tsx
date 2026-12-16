@@ -4,11 +4,12 @@
  */
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/session";
 import { LoginForm } from "@/components/auth/login-form";
 
 export default async function LoginPage() {
-  if (await auth()) redirect("/dashboard");
+  // Vérifié en base : un vieux cookie d'un compte supprimé ne doit pas rediriger.
+  if (await getCurrentUser()) redirect("/dashboard");
 
   return (
     <>

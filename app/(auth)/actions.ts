@@ -44,7 +44,16 @@ export async function registerAction(input: unknown): Promise<ActionResult> {
 
   // 3. Connexion automatique. En cas de succès, signIn lance une redirection
   //    (qui est une exception spéciale de Next.js : on ne la rattrape pas).
-  await signIn("credentials", { email, password, redirectTo: "/dashboard" });
+  try {
+    await signIn("credentials", { email, password, redirectTo: "/dashboard" });
+  } catch (e) {
+    if (e instanceof AuthError) {
+      // Le compte EST créé : seule la connexion automatique a échoué.
+      console.error("[register] Compte créé mais connexion auto impossible :", e.type, e.cause ?? e);
+      return { error: "Ton compte est créé. Connecte-toi depuis la page Connexion." };
+    }
+    throw e; // redirection de succès
+  }
   return {};
 }
 
@@ -55,9 +64,19 @@ export async function loginAction(input: unknown): Promise<ActionResult> {
   try {
     await signIn("credentials", { ...parsed.data, redirectTo: "/dashboard" });
   } catch (e) {
-    // Message volontairement identique pour un email inconnu et un mauvais mot de passe.
-    if (e instanceof AuthError) return { error: "Email ou mot de passe incorrect." };
+    if (e instanceof AuthError) {
+      // "CredentialsSignin" = authorize() a renvoyé null : email inconnu OU mauvais
+      // mot de passe (message volontairement identique pour les deux).
+      if (e.type === "CredentialsSignin") return { error: "Email ou mot de passe incorrect." };
+      // Toute autre AuthError = un vrai plantage (base injoignable, secret manquant…).
+      // Avant, il s'affichait aussi comme "mot de passe incorrect" et cachait la panne.
+      console.error("[login] Échec technique de la connexion :", e.type, e.cause ?? e);
+      return { error: SERVICE_DOWN };
+    }
     throw e; // la redirection de succès passe par ici : il faut la relancer
   }
   return {};
 }
+
+const SERVICE_DOWN =
+  "Connexion impossible pour le moment (problème technique, pas ton mot de passe). Réessaie dans une minute.";

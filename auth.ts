@@ -24,9 +24,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        const user = await prisma.user.findUnique({
-          where: { email: parsed.data.email },
-        });
+        let user;
+        try {
+          user = await prisma.user.findUnique({
+            where: { email: parsed.data.email },
+          });
+        } catch (e) {
+          // Base injoignable (mot de passe changé, projet Supabase en pause, pooler…).
+          // On l'écrit dans les logs Vercel, puis on relance : loginAction affichera
+          // "service indisponible" au lieu de "mot de passe incorrect".
+          console.error("[auth] Erreur base de données pendant la connexion :", e);
+          throw e;
+        }
         if (!user) return null;
 
         // bcrypt compare le mot de passe saisi avec le hash stocké en base.

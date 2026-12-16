@@ -8,21 +8,21 @@
  * chaque Server Action doit donc aussi appeler `requireUserId()` (lib/session.ts).
  */
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/session";
 import { cookies } from "next/headers";
 import { AppShell } from "@/components/layout/app-shell";
 import { ThemeRoot } from "@/components/layout/theme-root";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
 
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
 
   return (
     <ThemeRoot>
-      <AppShell user={{ name: session.user.name ?? "Trader", email: session.user.email }} theme={theme}>
+      <AppShell user={{ name: user.name || "Trader", email: user.email }} theme={theme}>
         {children}
       </AppShell>
     </ThemeRoot>
