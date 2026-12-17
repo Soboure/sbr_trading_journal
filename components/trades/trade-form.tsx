@@ -12,6 +12,7 @@
  *  - Zod (lib/validations/trade.ts) valide dans le navigateur, puis le serveur revalide.
  *  - À l'envoi, on construit un FormData (JSON des champs + fichier) pour la Server Action.
  */
+import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -77,9 +78,6 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
   // En modification d'un trade qui a déjà des pips enregistrés, on ne les écrase pas.
   const [pipsAuto, setPipsAuto] = useState(trade?.values.resultPips === undefined);
 
-  // La stratégie "AUCUNE" (créée à l'inscription) est choisie par défaut : plus besoin d'une option vide.
-  const noStrategy = strategies.find((s) => s.name.trim().toUpperCase() === "AUCUNE");
-
   const {
     register,
     handleSubmit,
@@ -91,13 +89,13 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
     defaultValues: trade
       ? {
           ...trade.values,
-          strategyId: trade.values.strategyId || noStrategy?.id || "",
+          strategyId: trade.values.strategyId || "",
           openedAt: toLocalInput(trade.values.openedAt),
           closedAt: trade.values.closedAt ? toLocalInput(trade.values.closedAt) : undefined,
         }
       : {
           tradingAccountId: accounts[0]?.id ?? "",
-          strategyId: noStrategy?.id ?? "",
+          strategyId: "", // "" = aucune stratégie
           pair: "",
           direction: "BUY",
           timeframe: "H1",
@@ -186,14 +184,19 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
 
         <Field label="Stratégie" htmlFor="strategyId">
           <select id="strategyId" className={inputClass} {...register("strategyId")}>
-            {/* Sans stratégie "AUCUNE" (supprimée ou renommée), on garde une option vide */}
-            {!noStrategy && <option value="">Aucune</option>}
+            {/* Chaque utilisateur crée ses propres stratégies : l'option vide = aucune. */}
+            <option value="">Aucune stratégie</option>
             {strategies.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
             ))}
           </select>
+          {strategies.length === 0 && (
+            <Link href="/settings/strategies" className="mt-1 inline-block text-xs text-neutral-500 underline hover:text-neutral-900">
+              Créer ma première stratégie
+            </Link>
+          )}
         </Field>
 
         <Field label="Paire / actif" htmlFor="pair" error={errors.pair?.message}>
