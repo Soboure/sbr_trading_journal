@@ -57,6 +57,7 @@ model User {
   createdAt    DateTime         @default(now())
   accounts     TradingAccount[]
   strategies   Strategy[]
+  rules        Rule[]
 }
 
 model TradingAccount {
@@ -120,4 +121,16 @@ model Trade {
 
   @@index([tradingAccountId, openedAt])
   @@index([strategyId])
+}
+/// Règle personnelle du trader (page « Mes règles ») : une leçon tirée de ses erreurs,
+/// à relire avant chaque session.
+model Rule {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

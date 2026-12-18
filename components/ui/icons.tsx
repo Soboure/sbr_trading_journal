@@ -70,3 +70,8 @@ export const SunIcon = (p: IconProps) => (
 export const MoonIcon = (p: IconProps) => (
   <Icon d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" {...p} />
 );
+
+/** Liste cochée : page « Mes règles ». */
+export const RulesIcon = (p: IconProps) => (
+  <Icon d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" {...p} />
+);

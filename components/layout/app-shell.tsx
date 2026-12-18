@@ -10,10 +10,10 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/(app)/actions";
 import { buttonStyles } from "@/components/ui/button";
-import { HeartIcon, PlusIcon } from "@/components/ui/icons";
+import { HeartIcon, PlusIcon, RulesIcon } from "@/components/ui/icons";
 import { Brand } from "./brand";
 import { BottomNav } from "./bottom-nav";
-import { NEW_TRADE_HREF } from "./nav-items";
+import { NEW_TRADE_HREF, RULES_HREF } from "./nav-items";
 import { SidebarNav } from "./sidebar-nav";
 import { ThemeToggle } from "./theme-toggle";
 import type { Theme } from "@/lib/theme";
@@ -111,6 +111,14 @@ export function AppShell({ user, theme, children }: Props) {
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle initialTheme={theme} variant="icon" />
+            {/* Mes règles : à relire avant de trader */}
+            <Link
+              href={RULES_HREF}
+              aria-label="Mes règles"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 text-neutral-700 transition active:bg-neutral-100"
+            >
+              <RulesIcon className="h-4 w-4" />
+            </Link>
             <Link
               href={DONATION_PAGE_HREF}
               aria-label="Faire un don"

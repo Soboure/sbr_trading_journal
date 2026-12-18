@@ -10,7 +10,8 @@ import { PlusIcon } from "@/components/ui/icons";
 import { NAV_ITEMS, NEW_TRADE_HREF, isActive } from "./nav-items";
 
 // Sur mobile on garde 3 éléments + le bouton "+" : Dashboard, Trades, (+), Comptes.
-const MOBILE_ITEMS = NAV_ITEMS.filter((i) => i.href !== "/settings/strategies");
+// (« Mes règles » est accessible depuis l'en-tête mobile.)
+const MOBILE_ITEMS = NAV_ITEMS.filter((i) => i.href !== "/settings/strategies" && i.href !== "/rules");
 const LEFT_ITEMS = MOBILE_ITEMS.slice(0, 2); // Dashboard, Trades
 const RIGHT_ITEMS = MOBILE_ITEMS.slice(2); // Comptes
 
