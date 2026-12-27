@@ -13,12 +13,14 @@
  *  - À l'envoi, on construit un FormData (JSON des champs + fichier) pour la Server Action.
  */
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, inputClass } from "@/components/ui/field";
+import { compressImage } from "@/lib/compress-image";
 import { localInputToIso, toLocalInput } from "@/lib/date-utils";
 import { formatPips } from "@/lib/format";
 import { optionalNumber } from "@/lib/forms";
@@ -42,7 +44,7 @@ type Props = {
   accounts: Option[];
   strategies: Option[];
   /** Fourni en modification. `values.openedAt` / `closedAt` sont des dates ISO. */
-  trade?: { id: string; screenshotUrl: string | null; values: TradeInput };
+  trade?: { id: string; screenshotUrl: string | null; postScreenshotUrl: string | null; values: TradeInput };
 };
 
 /** Une section du formulaire : une carte avec un titre. */
@@ -70,9 +72,11 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
   // Un trade est "clôturé" s'il a une date de clôture. L'interrupteur affiche/masque la section résultat.
   const [isClosed, setIsClosed] = useState(trade?.values.closedAt !== undefined);
 
-  // Capture d'écran (la zone d'ajout est dans ./screenshot-field.tsx)
+  // Photo AVANT (prise du trade) et photo APRÈS (résultat) — la zone d'ajout est dans ./screenshot-field.tsx
   const [file, setFile] = useState<File | null>(null);
   const [removeExisting, setRemoveExisting] = useState(false);
+  const [postFile, setPostFile] = useState<File | null>(null);
+  const [removePostExisting, setRemovePostExisting] = useState(false);
 
   // Résultat en pips : "auto" = calculé par l'application, sinon saisi à la main par l'utilisateur.
   // En modification d'un trade qui a déjà des pips enregistrés, on ne les écrase pas.
@@ -151,15 +155,31 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
 
     const formData = new FormData();
     formData.set("data", JSON.stringify(payload));
-    if (file) formData.set("screenshot", file);
     if (removeExisting && !file) formData.set("removeScreenshot", "1");
+    if (removePostExisting && !postFile) formData.set("removePostScreenshot", "1");
 
     startTransition(async () => {
-      // En cas de succès la Server Action redirige : on ne reçoit une réponse qu'en cas d'erreur.
-      const result = trade
-        ? await updateTradeAction(trade.id, formData)
-        : await createTradeAction(formData);
-      if (result.error) setServerError(result.error);
+      // Les photos lourdes (fréquent sur téléphone) sont allégées avant l'envoi.
+      try {
+        if (file) formData.set("screenshot", await compressImage(file));
+        if (postFile) formData.set("postScreenshot", await compressImage(postFile));
+      } catch {
+        setServerError("Impossible de préparer une des photos. Essaie avec une autre image.");
+        return;
+      }
+
+      try {
+        // En cas de succès la Server Action redirige : on ne reçoit une réponse qu'en cas d'erreur.
+        const result = trade
+          ? await updateTradeAction(trade.id, formData)
+          : await createTradeAction(formData);
+        if (result.error) setServerError(result.error);
+      } catch (e) {
+        unstable_rethrow(e); // la redirection de Next.js passe par une erreur : on la laisse passer
+        // Connexion coupée, envoi refusé… : un message, plutôt qu'une page qui plante.
+        console.error("Enregistrement du trade", e);
+        setServerError("L'enregistrement a échoué. Vérifie ta connexion et réessaie.");
+      }
     });
   };
 
@@ -257,9 +277,11 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
         </Field>
       </Section>
 
-      {/* ── 5. Notes et capture d'écran ── */}
-      <Section title="Notes et capture d'écran" className="order-5">
+      {/* ── 5. Photos et notes ── */}
+      <Section title="Photos et notes" className="order-5">
         <ScreenshotField
+          title="Photo avant le trade"
+          hint="Le graphique au moment où tu prends le trade."
           file={file}
           onFileChange={setFile}
           existingUrl={trade?.screenshotUrl ?? null}
@@ -276,6 +298,16 @@ export function TradeForm({ accounts, strategies, trade }: Props) {
             {...register("entryReason")}
           />
         </Field>
+
+        <ScreenshotField
+          title="Photo après le trade"
+          hint="Le graphique une fois le trade terminé, pour voir le résultat. Tu peux l'ajouter plus tard avec « Modifier »."
+          file={postFile}
+          onFileChange={setPostFile}
+          existingUrl={trade?.postScreenshotUrl ?? null}
+          removeExisting={removePostExisting}
+          onRemoveExistingChange={setRemovePostExisting}
+        />
 
         <Field label="Note post-trade" htmlFor="postTradeNote" error={errors.postTradeNote?.message}>
           <textarea

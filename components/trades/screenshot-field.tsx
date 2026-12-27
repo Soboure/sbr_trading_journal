@@ -1,18 +1,21 @@
 "use client";
 
 /**
- * Zone d'ajout de la capture d'écran d'un trade : une grande zone en pointillés, bien visible,
+ * Zone d'ajout d'une photo du trade (utilisée deux fois : avant et après) : une grande zone en pointillés, bien visible,
  * où l'on clique pour choisir une image OU où l'on glisse-dépose un fichier.
  *
  * Le composant ne garde pas le fichier lui-même : il le remet au formulaire (`onFileChange`),
  * qui l'enverra au serveur. Les contrôles ici (taille, type) sont un confort : le serveur
  * revérifie tout, y compris le contenu réel du fichier (voir lib/screenshot.ts).
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CameraIcon } from "@/components/ui/icons";
-import { checkScreenshotFile, SCREENSHOT_ACCEPT } from "@/lib/screenshot";
+import { checkScreenshotFile, MAX_PICKED_BYTES, SCREENSHOT_ACCEPT } from "@/lib/screenshot";
 
 type Props = {
+  title: string;
+  /** Une phrase qui explique quelle photo mettre ici. */
+  hint: string;
   file: File | null;
   onFileChange: (file: File | null) => void;
   /** URL de l'image déjà enregistrée (modification d'un trade). */
@@ -21,8 +24,6 @@ type Props = {
   onRemoveExistingChange: (remove: boolean) => void;
 };
 
-const INPUT_ID = "screenshot-input";
-
 const formatSize = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`;
 
@@ -30,7 +31,16 @@ const formatSize = (bytes: number) =>
 const actionClass =
   "inline-flex cursor-pointer items-center rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 transition hover:bg-neutral-50";
 
-export function ScreenshotField({ file, onFileChange, existingUrl, removeExisting, onRemoveExistingChange }: Props) {
+export function ScreenshotField({
+  title,
+  hint,
+  file,
+  onFileChange,
+  existingUrl,
+  removeExisting,
+  onRemoveExistingChange,
+}: Props) {
+  const inputId = useId(); // un identifiant unique par zone, sinon les deux ouvriraient le même champ
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
   const [dragging, setDragging] = useState(false);
@@ -46,7 +56,7 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
   /** Valide le fichier puis le transmet au formulaire. */
   function accept(picked: File | undefined) {
     if (!picked) return;
-    const problem = checkScreenshotFile(picked);
+    const problem = checkScreenshotFile(picked, MAX_PICKED_BYTES);
     if (problem) {
       setError(problem);
       return;
@@ -67,15 +77,15 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-neutral-900">Capture d&apos;écran du setup</p>
-        <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs font-medium text-neutral-600">Recommandé</span>
+      <div>
+        <p className="text-sm font-semibold text-neutral-900">{title}</p>
+        <p className="mt-0.5 text-xs text-neutral-500">{hint}</p>
       </div>
 
       {/* Le champ fichier est masqué : on clique sur la zone (un <label>) pour l'ouvrir. */}
       <input
         ref={inputRef}
-        id={INPUT_ID}
+        id={inputId}
         type="file"
         accept={SCREENSHOT_ACCEPT}
         className="sr-only"
@@ -91,7 +101,7 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={imageSrc}
-            alt={file ? "Aperçu de la nouvelle capture" : "Capture actuelle du trade"}
+            alt={file ? `${title} (aperçu)` : `${title} (image actuelle)`}
             className="max-h-72 w-full rounded-xl bg-white object-contain"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -99,7 +109,7 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
               {file ? `${file.name} · ${formatSize(file.size)}` : "Image enregistrée"}
             </p>
             <div className="flex gap-2">
-              <label htmlFor={INPUT_ID} className={actionClass}>
+              <label htmlFor={inputId} className={actionClass}>
                 Changer
               </label>
               <button
@@ -114,7 +124,7 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
         </div>
       ) : (
         <label
-          htmlFor={INPUT_ID}
+          htmlFor={inputId}
           onDragOver={(e) => {
             e.preventDefault();
             setDragging(true);
@@ -133,13 +143,13 @@ export function ScreenshotField({ file, onFileChange, existingUrl, removeExistin
             <CameraIcon className="h-7 w-7" strokeWidth={1.6} />
           </span>
           <span>
-            <span className="block text-base font-semibold text-neutral-900">Ajouter une capture d&apos;écran</span>
+            <span className="block text-base font-semibold text-neutral-900">Ajouter une photo</span>
             <span className="mt-1 block text-sm text-neutral-500">Cliquez pour choisir une image, ou glissez-la ici</span>
           </span>
           <span className="inline-flex items-center rounded-full bg-black px-5 py-2 text-sm font-semibold text-white">
             Choisir une image
           </span>
-          <span className="text-xs text-neutral-400">PNG, JPEG ou WebP · 4 Mo maximum</span>
+          <span className="text-xs text-neutral-400">PNG, JPEG ou WebP · 20 Mo maximum</span>
         </label>
       )}
 

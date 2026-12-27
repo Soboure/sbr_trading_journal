@@ -5,8 +5,9 @@
  *
  * Les données arrivent dans un `FormData` (obligatoire pour envoyer un fichier) :
  *  - `data`             : tous les champs du formulaire, en JSON
- *  - `screenshot`       : la capture d'écran (optionnelle)
- *  - `removeScreenshot` : "1" pour supprimer la capture existante (modification)
+ *  - `screenshot`       : la photo AVANT, le setup à la prise du trade (optionnelle)
+ *  - `postScreenshot`   : la photo APRÈS, le résultat du trade (optionnelle)
+ *  - `removeScreenshot` / `removePostScreenshot` : "1" pour supprimer la photo existante (modification)
  *
  * Mêmes règles de sécurité que partout :
  *  1. `requireUserId()` — qui est connecté ?
@@ -27,14 +28,17 @@ import type { ActionResult } from "@/lib/action-result";
 
 type NewScreenshot = { buffer: Buffer; ext: ScreenshotExt };
 
+/** Ce que l'utilisateur veut faire d'une photo : en envoyer une nouvelle, la retirer, ou ne rien changer. */
+type ScreenshotChange = { file: NewScreenshot | null; remove: boolean };
+
 /** Ce que renvoie `readTradeForm` : soit une erreur, soit des données prêtes pour Prisma. */
 type ParsedTrade =
   | { error: string }
   | {
       error?: undefined;
       data: ReturnType<typeof toDbData>;
-      newScreenshot: NewScreenshot | null;
-      removeScreenshot: boolean;
+      before: ScreenshotChange;
+      after: ScreenshotChange;
     };
 
 /** Transforme les données validées en champs de la table Trade (null au lieu de undefined). */
@@ -100,24 +104,37 @@ async function readTradeForm(userId: string, formData: FormData): Promise<Parsed
     if (!strategy) return { error: "Stratégie introuvable." };
   }
 
-  // 3. La capture d'écran (optionnelle) : taille, type annoncé, puis contenu réel
-  let newScreenshot: NewScreenshot | null = null;
-  const file = formData.get("screenshot");
-  if (file instanceof File && file.size > 0) {
-    const problem = checkScreenshotFile(file);
-    if (problem) return { error: problem };
-
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const ext = detectImageType(buffer);
-    if (!ext) return { error: "Le fichier n'est pas une image valide (PNG, JPEG ou WebP)." };
-    newScreenshot = { buffer, ext };
-  }
+  // 3. Les deux photos (optionnelles)
+  const before = await readScreenshot(formData.get("screenshot"));
+  if (before.error !== undefined) return { error: `Photo avant le trade : ${before.error}` };
+  const after = await readScreenshot(formData.get("postScreenshot"));
+  if (after.error !== undefined) return { error: `Photo après le trade : ${after.error}` };
 
   return {
     data: toDbData(parsed.data),
-    newScreenshot,
-    removeScreenshot: formData.get("removeScreenshot") === "1",
+    before: { file: before.file, remove: formData.get("removeScreenshot") === "1" },
+    after: { file: after.file, remove: formData.get("removePostScreenshot") === "1" },
   };
+}
+
+/** Vérifie une photo envoyée : taille, type annoncé, puis contenu réel. `file: null` = pas de photo. */
+async function readScreenshot(
+  value: FormDataEntryValue | null,
+): Promise<{ error: string } | { error?: undefined; file: NewScreenshot | null }> {
+  if (!(value instanceof File) || value.size === 0) return { file: null };
+
+  const problem = checkScreenshotFile(value);
+  if (problem) return { error: problem };
+
+  const buffer = Buffer.from(await value.arrayBuffer());
+  const ext = detectImageType(buffer);
+  if (!ext) return { error: "Le fichier n'est pas une image valide (PNG, JPEG ou WebP)." };
+  return { file: { buffer, ext } };
+}
+
+/** Supprime des photos du stockage, sans jamais faire échouer l'action. */
+async function removeScreenshots(urls: (string | null)[]) {
+  await Promise.all(urls.map((url) => (url ? screenshotStorage.remove(url).catch(() => {}) : null)));
 }
 
 function refreshPages(tradeId?: string) {
@@ -134,15 +151,15 @@ export async function createTradeAction(formData: FormData): Promise<ActionResul
 
   let tradeId: string;
   let screenshotUrl: string | null = null;
+  let postScreenshotUrl: string | null = null;
   try {
-    if (form.newScreenshot) {
-      screenshotUrl = await screenshotStorage.save({ userId, ...form.newScreenshot });
-    }
-    const trade = await prisma.trade.create({ data: { ...form.data, screenshotUrl } });
+    if (form.before.file) screenshotUrl = await screenshotStorage.save({ userId, ...form.before.file });
+    if (form.after.file) postScreenshotUrl = await screenshotStorage.save({ userId, ...form.after.file });
+    const trade = await prisma.trade.create({ data: { ...form.data, screenshotUrl, postScreenshotUrl } });
     tradeId = trade.id;
   } catch (e) {
-    // Si la base échoue après l'envoi de l'image, on ne laisse pas un fichier orphelin.
-    if (screenshotUrl) await screenshotStorage.remove(screenshotUrl).catch(() => {});
+    // Si quelque chose échoue après l'envoi d'une photo, on ne laisse pas de fichier orphelin.
+    await removeScreenshots([screenshotUrl, postScreenshotUrl]);
     console.error("createTradeAction", e);
     return { error: "Impossible d'enregistrer le trade. Réessaie." };
   }
@@ -164,31 +181,35 @@ export async function updateTradeAction(id: unknown, formData: FormData): Promis
   const form = await readTradeForm(userId, formData);
   if (form.error !== undefined) return { error: form.error };
 
-  // Capture d'écran : remplacée, supprimée, ou conservée.
-  let screenshotUrl = existing.screenshotUrl;
-  let uploadedUrl: string | null = null;
+  // Chaque photo est remplacée, supprimée, ou conservée.
+  let screenshotUrl = form.before.remove ? null : existing.screenshotUrl;
+  let postScreenshotUrl = form.after.remove ? null : existing.postScreenshotUrl;
+  const uploaded: string[] = [];
   try {
-    if (form.newScreenshot) {
-      uploadedUrl = await screenshotStorage.save({ userId, ...form.newScreenshot });
-      screenshotUrl = uploadedUrl;
-    } else if (form.removeScreenshot) {
-      screenshotUrl = null;
+    if (form.before.file) {
+      screenshotUrl = await screenshotStorage.save({ userId, ...form.before.file });
+      uploaded.push(screenshotUrl);
+    }
+    if (form.after.file) {
+      postScreenshotUrl = await screenshotStorage.save({ userId, ...form.after.file });
+      uploaded.push(postScreenshotUrl);
     }
 
     await prisma.trade.update({
       where: { id: existing.id },
-      data: { ...form.data, screenshotUrl },
+      data: { ...form.data, screenshotUrl, postScreenshotUrl },
     });
   } catch (e) {
-    if (uploadedUrl) await screenshotStorage.remove(uploadedUrl).catch(() => {});
+    await removeScreenshots(uploaded);
     console.error("updateTradeAction", e);
     return { error: "Impossible d'enregistrer les modifications. Réessaie." };
   }
 
-  // La base est à jour : on peut supprimer l'ancienne image si elle n'est plus utilisée.
-  if (existing.screenshotUrl && existing.screenshotUrl !== screenshotUrl) {
-    await screenshotStorage.remove(existing.screenshotUrl).catch(() => {});
-  }
+  // La base est à jour : on peut supprimer les anciennes photos qui ne sont plus utilisées.
+  await removeScreenshots([
+    existing.screenshotUrl !== screenshotUrl ? existing.screenshotUrl : null,
+    existing.postScreenshotUrl !== postScreenshotUrl ? existing.postScreenshotUrl : null,
+  ]);
 
   refreshPages(existing.id);
   redirect(`/trades/${existing.id}`);
@@ -204,7 +225,7 @@ export async function deleteTradeAction(id: unknown): Promise<ActionResult> {
   if (!existing) return { error: "Trade introuvable." };
 
   await prisma.trade.delete({ where: { id: existing.id } });
-  if (existing.screenshotUrl) await screenshotStorage.remove(existing.screenshotUrl).catch(() => {});
+  await removeScreenshots([existing.screenshotUrl, existing.postScreenshotUrl]);
 
   refreshPages();
   redirect("/trades");

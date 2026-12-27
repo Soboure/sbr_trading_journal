@@ -111,8 +111,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
               text: "Votre émotion au moment de l'entrée (Serein, Confiant, Stressé, Impulsif, FOMO, Hésitant) et si vous avez respecté votre plan.",
             },
             {
-              term: "Notes et capture",
-              text: "Pourquoi vous êtes entré, ce que vous retenez, et une capture d'écran du setup (PNG, JPEG ou WebP, 4 Mo maximum : cliquez dans la zone ou glissez-y l'image).",
+              term: "Photos et notes",
+              text: "Pourquoi vous êtes entré, ce que vous retenez, et deux photos du graphique : une avant (quand vous prenez le trade) et une après (pour voir le résultat). PNG, JPEG ou WebP, 20 Mo maximum. La photo d'après peut s'ajouter plus tard avec « Modifier ».",
             },
           ]}
         />
@@ -239,7 +239,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         </p>
         <p>
           Le panneau <strong>Filtres</strong> se combine à volonté : compte, paire, stratégie, session, timeframe, sens,
-          émotion, plan respecté et période. Cliquez sur un trade pour voir son détail, sa capture d&apos;écran et vos notes.
+          émotion, plan respecté et période. Cliquez sur un trade pour voir son détail, ses photos avant/après et vos notes.
         </p>
       </>
     ),

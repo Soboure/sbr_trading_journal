@@ -21,10 +21,16 @@ export type ScreenshotExt = (typeof ALLOWED_SCREENSHOT_TYPES)[keyof typeof ALLOW
 /** Valeur de l'attribut `accept` du champ fichier. */
 export const SCREENSHOT_ACCEPT = Object.keys(ALLOWED_SCREENSHOT_TYPES).join(",");
 
+/** Taille maximale de l'image CHOISIE : elle est allégée dans le navigateur avant l'envoi (lib/compress-image.ts). */
+export const MAX_PICKED_BYTES = 20 * 1024 * 1024;
+
 /** Renvoie un message d'erreur, ou `null` si le fichier est acceptable. */
-export function checkScreenshotFile(file: { size: number; type: string }): string | null {
+export function checkScreenshotFile(
+  file: { size: number; type: string },
+  maxBytes: number = MAX_SCREENSHOT_BYTES,
+): string | null {
   if (file.size === 0) return "Le fichier est vide.";
-  if (file.size > MAX_SCREENSHOT_BYTES) return "L'image dépasse 4 Mo.";
+  if (file.size > maxBytes) return `L'image dépasse ${maxBytes / 1024 / 1024} Mo.`;
   if (!(file.type in ALLOWED_SCREENSHOT_TYPES)) return "Format accepté : PNG, JPEG ou WebP.";
   return null;
 }

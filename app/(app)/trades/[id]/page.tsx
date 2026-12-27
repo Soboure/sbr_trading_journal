@@ -1,5 +1,5 @@
 /**
- * /trades/[id] — détail d'un trade : chiffres clés, informations, notes et capture d'écran.
+ * /trades/[id] — détail d'un trade : chiffres clés, informations, notes et photos avant/après.
  * Les valeurs "résultat" et "R multiple" sont CALCULÉES (lib/trade-metrics.ts), jamais saisies.
  */
 import Link from "next/link";
@@ -28,6 +28,21 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="text-neutral-500">{label}</dt>
       <dd className="text-right font-medium text-neutral-900">{value}</dd>
     </div>
+  );
+}
+
+/** Une photo du trade, cliquable pour l'ouvrir en grand. N'affiche rien s'il n'y en a pas. */
+function TradePhoto({ title, url, pair }: { title: string; url: string | null; pair: string }) {
+  if (!url) return null;
+  return (
+    <Card>
+      <CardHeader title={title} />
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        {/* <img> plutôt que next/image : le fichier est ajouté pendant que le site tourne. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt={`${title} : ${pair}`} className="w-full rounded-xl" />
+      </a>
+    </Card>
   );
 }
 
@@ -116,17 +131,9 @@ export default async function TradeDetailPage({ params }: { params: Promise<{ id
         </Card>
       )}
 
-      {/* Capture d'écran */}
-      {trade.screenshotUrl && (
-        <Card>
-          <CardHeader title="Capture d'écran" />
-          <a href={trade.screenshotUrl} target="_blank" rel="noopener noreferrer">
-            {/* <img> plutôt que next/image : le fichier est ajouté pendant que le site tourne. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={trade.screenshotUrl} alt={`Capture du trade ${trade.pair}`} className="w-full rounded-xl" />
-          </a>
-        </Card>
-      )}
+      {/* Photos : avant (prise du trade) puis après (résultat) */}
+      <TradePhoto title="Avant le trade" url={trade.screenshotUrl} pair={trade.pair} />
+      <TradePhoto title="Après le trade" url={trade.postScreenshotUrl} pair={trade.pair} />
       </div>
       </div>
 

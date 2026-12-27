@@ -57,7 +57,12 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
       <TradeForm
         accounts={accounts}
         strategies={strategies}
-        trade={{ id: trade.id, screenshotUrl: trade.screenshotUrl, values }}
+        trade={{
+          id: trade.id,
+          screenshotUrl: trade.screenshotUrl,
+          postScreenshotUrl: trade.postScreenshotUrl,
+          values,
+        }}
       />
     </div>
   );

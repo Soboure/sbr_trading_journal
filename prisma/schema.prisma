@@ -114,7 +114,8 @@ model Trade {
   planRespected Boolean          @default(true)
   entryReason  String?
   postTradeNote String?
-  screenshotUrl String?
+  screenshotUrl String?           // photo AVANT : le setup, à la prise du trade
+  postScreenshotUrl String?       // photo APRÈS : le résultat du trade
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
